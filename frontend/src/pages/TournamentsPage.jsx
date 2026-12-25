@@ -38,7 +38,7 @@ const ENTRY_TIERS = [
 ];
 
 const ADMIN_UPI_ID = 'sagar93927@fam';
-const API_BASE = 'https://booyarewards-api.onrender.com' + '.onrender.com';
+const API_BASE = 'https://booyarewards-api.onrender.com';
 
 export default function TournamentsPage() {
   const navigate = useNavigate();
