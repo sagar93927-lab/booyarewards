@@ -44,7 +44,7 @@ export default function Navbar() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-3.5 py-3 sm:px-6 lg:px-8">
           <Link to="/tournaments" className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/50 bg-amber-500/20 shadow-[0_0_15px_rgba(250,204,21,0.4)]">
-              <Trophy className="h-5 w-5 text-amber-400" />
+              <img src="/app-logo.png" alt="Logo" className="h-7 w-7 rounded-full object-cover" />
             </div>
             <div>
               <span className="font-gaming text-xl text-white tracking-wider">
