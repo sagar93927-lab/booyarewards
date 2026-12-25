@@ -83,7 +83,7 @@ export default function DashboardPage() {
   const [teamMsg, setTeamMsg] = useState('');
   const [teamErr, setTeamErr] = useState('');
 
-  const [profileTab, setProfileTab] = useState('matches');
+  const [profileTab, setProfileTab] = useState('matches'); const [totalSignups, setTotalSignups] = useState(0);
 
   if (!user) return null;
 
@@ -154,7 +154,7 @@ export default function DashboardPage() {
       } catch {
         // silent
       }
-      fetchTeamRoles();
+      fetchTeamRoles(); fetch(${API_BASE}/api/v1/users/count).then(r => r.json()).then(d => { if (typeof d.totalUsers === 'number') setTotalSignups(d.totalUsers); }).catch(() => {});
       if (isMainDeveloper()) {
         fetchPlayers('');
       }
@@ -191,7 +191,7 @@ export default function DashboardPage() {
         canManageEvents: false,
         canManageCommunity: false,
       });
-      fetchTeamRoles();
+      fetchTeamRoles(); fetch(${API_BASE}/api/v1/users/count).then(r => r.json()).then(d => { if (typeof d.totalUsers === 'number') setTotalSignups(d.totalUsers); }).catch(() => {});
     } catch {
       setTeamErr('Backend server se connect nahi ho pa raha.');
     }
@@ -205,7 +205,7 @@ export default function DashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedPayload),
       });
-      if (res.ok) fetchTeamRoles();
+      if (res.ok) fetchTeamRoles(); fetch(${API_BASE}/api/v1/users/count).then(r => r.json()).then(d => { if (typeof d.totalUsers === 'number') setTotalSignups(d.totalUsers); }).catch(() => {});
     } catch {
       // silent
     }
@@ -218,7 +218,7 @@ export default function DashboardPage() {
       });
       if (res.ok) {
         setTeamMsg(`@${targetUsername} ko BOOYA Team se unallot (remove) kar diya gaya.`);
-        fetchTeamRoles();
+        fetchTeamRoles(); fetch(${API_BASE}/api/v1/users/count).then(r => r.json()).then(d => { if (typeof d.totalUsers === 'number') setTotalSignups(d.totalUsers); }).catch(() => {});
       }
     } catch {
       // silent
@@ -1104,6 +1104,8 @@ export default function DashboardPage() {
             </div>
           </div>
         )}
+      
+        {!isInspectingOther && (isMainDeveloper() || Boolean(myTeamRole)) && (<div className="mt-6 flex items-center justify-between rounded-2xl border border-amber-400/40 bg-[#111115] px-5 py-4 shadow-lg"><span className="font-gaming text-base text-amber-300">👥 TOTAL REGISTERED SIGN-UPS ON BOOYAREWARDS</span><span className="font-gaming text-2xl text-emerald-400">{totalSignups}</span></div>)}
       </div>
     </div>
   );
