@@ -30,11 +30,14 @@ h3 {
 .bg-arena-hud {
   background-image: linear-gradient(
       to bottom,
-      rgba(7, 7, 9, 0.56),
-      rgba(7, 7, 9, 0.74)
+      rgba(7, 7, 9, 0.35),
+      rgba(7, 7, 9, 0.50)
     ),
     url('/ffws-bg.jpg') !important;
   background-size: cover !important;
   background-position: center top !important;
   background-attachment: fixed !important;
 }
+
+.bg-arena-hud .bg-\[\#111115\], .bg-arena-hud .bg-\[\#0A0A0D\] { background-color: rgba(15, 15, 20, 0.72) !important; backdrop-filter: blur(8px) !important; }
+.bg-arena-hud .bg-\[\#070709\] { background-color: rgba(7, 7, 9, 0.65) !important; }
