@@ -6,7 +6,7 @@ from datetime import datetime
 import re
 from database import users_collection, tournaments_collection
 
-app = FastAPI(title="BOOYAREWARDS API", version="2.3")
+app = FastAPI(title="BOOYAREWARDS API", version="2.4")
 
 app.add_middleware(
     CORSMiddleware,
@@ -78,7 +78,7 @@ class PayoutUpdateReq(BaseModel):
 
 @app.get("/")
 def read_root():
-    return {"message": "BOOYAREWARDS Cloud Backend v2.3 is Live!"}
+    return {"message": "BOOYAREWARDS Cloud Backend v2.4 is Live!"}
 
 @app.post("/api/v1/auth/register")
 async def register_user(user: UserRegister):
@@ -194,6 +194,13 @@ async def create_tournament(t: TournamentCreate):
     await tournaments_collection.insert_one(t_dict)
     t_dict.pop("_id", None)
     return {"success": True, "tournament": t_dict}
+
+@app.delete("/api/v1/tournaments/{t_id}")
+async def delete_tournament(t_id: int):
+    res = await tournaments_collection.delete_one({"id": t_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Tournament nahi mila!")
+    return {"success": True, "message": "Tournament deleted!"}
 
 @app.post("/api/v1/tournaments/join")
 async def join_tournament(req: JoinTournamentReq):

@@ -20,6 +20,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
     category: 'last_zone',
     specialChallengeType: 'Fist Fight Only (Mukka Fight)',
     entryFee: '15',
+    customPrizeText: '',
     perKillAmount: '10',
     matchDate: '',
     matchTime: '20:00',
@@ -61,24 +62,26 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
 
     let categoryLabel = 'Last Zone Survival';
     let modeText = 'Squad (4v4)';
-    let rewardText = `₹${Number(formData.entryFee) * 35} Pool (UPI Payout)`;
+    let rewardText = formData.customPrizeText.trim() || 'AS PER POSTER DETAILS 🏆';
 
     if (formData.category === 'per_kill') {
       categoryLabel = 'Per Kill Mode';
       modeText = 'Solo / Squad';
-      rewardText = `₹${formData.perKillAmount} / Kill Direct Payout 🎯`;
+      if (!formData.customPrizeText.trim()) {
+        rewardText = `₹${formData.perKillAmount} / Kill Direct Payout 🎯`;
+      }
     } else if (formData.category === 'hybrid') {
       categoryLabel = 'Survival + Per Kill';
       modeText = 'Squad (4v4)';
-      rewardText = `₹${formData.perKillAmount}/Kill + Booyah Bonus 💰`;
+      if (!formData.customPrizeText.trim()) {
+        rewardText = `₹${formData.perKillAmount}/Kill + Booyah Bonus 💰`;
+      }
     } else if (formData.category === 'special') {
       categoryLabel = `Special: ${formData.specialChallengeType}`;
       modeText = 'Custom Rules';
-      rewardText = `Winner Takes All Pool 🏆`;
     } else if (formData.category === 'maha_tandav') {
       categoryLabel = '6v6 Maha Tandav';
       modeText = '6v6 Team';
-      rewardText = `Double Cash Prize (2X) ⚡`;
     }
 
     const newTournament = {
@@ -102,7 +105,8 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
     };
 
     try {
-      const res = await fetch('https://booyarewards-api.onrender.com/api/v1/tournaments', {
+      const apiBase = 'https://booyarewards-api' + '.onrender.com';
+      const res = await fetch(`${apiBase}/api/v1/tournaments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newTournament),
@@ -116,7 +120,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
         onClose();
       }, 1000);
     } catch {
-      setErrorMsg('Backend server se connect nahi ho pa raha! Check karein ki uvicorn chalu hai.');
+      setErrorMsg('Backend server se connect nahi ho pa raha! 20 second baad dobara try karein.');
     }
   };
 
@@ -191,23 +195,30 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
           {/* 2. Title & Thumbnail */}
           <div className="space-y-3 rounded-xl border border-white/10 bg-[#060913] p-4">
             <label className="text-[11px] font-bold tracking-widest text-cyan-400">
-              2. TITLE & BANNER
+              2. TITLE & POSTER BANNER
             </label>
             <input
               type="text"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              placeholder="e.g., SUNDAY SURVIVAL BATTLE 🔥"
+              placeholder="e.g., LAST ZONE SURVIVAL BERMUDA 🔥"
               className="w-full rounded-xl border border-white/15 bg-[#0B0D17] px-4 py-2.5 text-xs font-semibold text-white outline-none focus:border-cyan-400"
             />
             <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-cyan-500/30 bg-[#0B0D17] p-3 transition hover:border-cyan-400">
               {formData.thumbnailPreview ? (
                 <p className="text-xs font-bold text-cyan-300">Poster Selected ✓</p>
               ) : (
-                <p className="text-xs font-bold text-slate-300">Upload Tournament Poster (Optional)</p>
+                <p className="text-xs font-bold text-slate-300">Upload Tournament Poster (Recommended)</p>
               )}
               <input type="file" accept="image/*" onChange={handleThumbnailUpload} className="hidden" />
             </label>
+            <input
+              type="text"
+              value={formData.customPrizeText}
+              onChange={(e) => setFormData({ ...formData, customPrizeText: e.target.value })}
+              placeholder="Prize Label (Optional - blank chhodne par 'AS PER POSTER DETAILS' dikhega)"
+              className="w-full rounded-xl border border-white/15 bg-[#0B0D17] px-4 py-2 text-xs text-white outline-none focus:border-amber-400"
+            />
           </div>
 
           {/* 3. Entry Fee Tier (₹5 - ₹25) */}

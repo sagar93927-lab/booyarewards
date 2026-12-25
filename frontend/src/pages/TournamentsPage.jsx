@@ -1,19 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  CheckCircle2,
   Flame,
   Gamepad2,
   PlusCircle,
-  Send,
   Shield,
   ShieldAlert,
   Swords,
   Target,
+  Trash2,
   Trophy,
-  User,
   Users,
-  Wallet,
   X,
   Zap,
 } from 'lucide-react';
@@ -62,23 +59,22 @@ const ENTRY_TIERS = [
 ];
 
 const ADMIN_UPI_ID = 'sagar93927@fam';
+const API_BASE = 'https://booyarewards-api' + '.onrender.com';
 
 export default function TournamentsPage() {
   const navigate = useNavigate();
 
   const [tournaments, setTournaments] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [matchStatusTab, setMatchStatusTab] = useState('ACTIVE'); // 'ACTIVE' or 'ENDED'
+  const [matchStatusTab, setMatchStatusTab] = useState('ACTIVE');
   const [selectedCategory, setSelectedCategory] = useState('last_zone');
   const [selectedTier, setSelectedTier] = useState('All');
   const [isCreatorOpen, setIsCreatorOpen] = useState(false);
   const [accessAlert, setAccessAlert] = useState('');
   const [payingTournament, setPayingTournament] = useState(null);
 
-  // Touchable Player Profile Modal State
   const [selectedPlayerProfile, setSelectedPlayerProfile] = useState(null);
   const [payoutAmount, setPayoutAmount] = useState('50');
-  const [payoutMarkWin, setPayoutMarkWin] = useState(true);
   const [payoutMsg, setPayoutMsg] = useState('');
 
   const currentUser = (() => {
@@ -102,7 +98,7 @@ export default function TournamentsPage() {
 
   const fetchTournaments = async () => {
     try {
-      const res = await fetch('https://booyarewards-api.onrender.com/api/v1/tournaments');
+      const res = await fetch(`${API_BASE}/api/v1/tournaments`);
       const data = await res.json();
       if (res.ok && Array.isArray(data.tournaments)) {
         setTournaments(data.tournaments);
@@ -132,6 +128,19 @@ export default function TournamentsPage() {
     }
   };
 
+  const handleDeleteTournament = async (tId) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/tournaments/${tId}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setTournaments((prev) => prev.filter((item) => item.id !== tId));
+      }
+    } catch (err) {
+      console.error('Delete tournament failed:', err);
+    }
+  };
+
   const handleTriggerJoin = (t) => {
     if (!currentUser) {
       navigate('/auth');
@@ -152,7 +161,7 @@ export default function TournamentsPage() {
 
   const finalizeJoin = async (tId) => {
     try {
-      const res = await fetch('https://booyarewards-api.onrender.com/api/v1/tournaments/join', {
+      const res = await fetch(`${API_BASE}/api/v1/tournaments/join`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -178,7 +187,7 @@ export default function TournamentsPage() {
 
   const handleEndTournament = async (tId) => {
     try {
-      const res = await fetch(`https://booyarewards-api.onrender.com/api/v1/tournaments/${tId}/end`, {
+      const res = await fetch(`${API_BASE}/api/v1/tournaments/${tId}/end`, {
         method: 'POST',
       });
       if (res.ok) {
@@ -195,13 +204,13 @@ export default function TournamentsPage() {
     if (!selectedPlayerProfile) return;
     setPayoutMsg('');
     try {
-      const res = await fetch('https://booyarewards-api.onrender.com/api/v1/users/payout', {
+      const res = await fetch(`${API_BASE}/api/v1/users/payout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           username: selectedPlayerProfile.username,
           addAmount: Number(payoutAmount) || 0,
-          addWin: payoutMarkWin,
+          addWin: true,
         }),
       });
       const data = await res.json();
@@ -213,7 +222,7 @@ export default function TournamentsPage() {
         }));
       }
     } catch {
-      setPayoutMsg('Payout update failed. Backend check karein.');
+      setPayoutMsg('Payout update failed.');
     }
   };
 
@@ -314,7 +323,7 @@ export default function TournamentsPage() {
           </button>
         </div>
 
-        {/* Categories & Tiers (Only for Active Matches) */}
+        {/* Categories & Tiers */}
         {matchStatusTab === 'ACTIVE' && (
           <>
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -406,6 +415,10 @@ export default function TournamentsPage() {
                 const unlockInfo = getRoomUnlockStatus(t.matchTimestamp);
                 const isEnded = (t.status || 'ACTIVE') === 'ENDED';
 
+                const displayPrize = String(t.winningReward || '').includes('Pool (UPI Payout)')
+                  ? 'AS PER POSTER DETAILS 🏆'
+                  : t.winningReward || 'AS PER POSTER DETAILS 🏆';
+
                 return (
                   <div
                     key={t.id}
@@ -414,7 +427,7 @@ export default function TournamentsPage() {
                     <div>
                       {t.thumbnail && (
                         <div className="mb-3 overflow-hidden rounded-xl border border-white/10">
-                          <img src={t.thumbnail} alt={t.title} className="h-32 w-full object-cover sm:h-36" />
+                          <img src={t.thumbnail} alt={t.title} className="h-40 w-full object-cover sm:h-44" />
                         </div>
                       )}
 
@@ -422,16 +435,32 @@ export default function TournamentsPage() {
                         <span className="rounded bg-cyan-500/20 px-2 py-0.5 text-cyan-300">
                           {t.game?.toUpperCase()} • {t.mode}
                         </span>
-                        {isEnded ? (
-                          <span className="rounded bg-amber-500/20 px-2 py-0.5 text-amber-300 font-bold">
-                            🏁 ENDED
-                          </span>
-                        ) : (
-                          <span className="text-emerald-400 font-bold">● ACTIVE</span>
-                        )}
+                        <div className="flex items-center gap-2">
+                          {isEnded ? (
+                            <span className="rounded bg-amber-500/20 px-2 py-0.5 text-amber-300 font-bold">
+                              🏁 ENDED
+                            </span>
+                          ) : (
+                            <span className="text-emerald-400 font-bold">● ACTIVE</span>
+                          )}
+
+                          {isSuperAdminOrTeam() && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteTournament(t.id)}
+                              className="flex items-center gap-1 rounded bg-red-500/20 px-2 py-0.5 text-[10px] font-black text-red-400 hover:bg-red-500/35"
+                              title="Delete Tournament"
+                            >
+                              <Trash2 className="h-3 w-3" /> DELETE
+                            </button>
+                          )}
+                        </div>
                       </div>
 
                       <h3 className="font-gaming mt-2 text-lg text-white sm:text-xl">{t.title}</h3>
+                      {t.startsIn && (
+                        <p className="mt-0.5 text-[11px] text-slate-400">📅 {t.startsIn}</p>
+                      )}
 
                       <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#060812] p-2.5 text-xs">
                         <div>
@@ -446,7 +475,7 @@ export default function TournamentsPage() {
                         </div>
                       </div>
 
-                      {/* INSTAGRAM-SUGGESTION STYLE JOINED PLAYERS HORIZONTAL LIST */}
+                      {/* JOINED PLAYERS LIST */}
                       <div className="mt-3 rounded-xl border border-white/10 bg-[#060812] p-2.5">
                         <div className="mb-2 flex items-center justify-between">
                           <span className="flex items-center gap-1 text-[10px] font-bold text-slate-300">
@@ -527,17 +556,16 @@ export default function TournamentsPage() {
                     </div>
 
                     <div className="mt-4 border-t border-white/10 pt-3">
-                      <div className="mb-3 flex items-center justify-between">
+                      <div className="mb-3 flex items-center justify-between gap-2">
                         <div>
-                          <p className="text-[10px] text-slate-400">WINNING POOL</p>
-                          <p className="font-gaming text-base text-amber-300">{t.winningReward}</p>
+                          <p className="text-[10px] text-slate-400">PRIZE POOL</p>
+                          <p className="font-gaming text-sm text-amber-300">{displayPrize}</p>
                         </div>
 
-                        {/* Admin / Team End Match Button */}
                         {isSuperAdminOrTeam() && !isEnded && (
                           <button
                             onClick={() => handleEndTournament(t.id)}
-                            className="rounded-lg border border-amber-400/40 bg-amber-400/15 px-2.5 py-1.5 text-[10px] font-black text-amber-300 hover:bg-amber-400/25"
+                            className="shrink-0 rounded-lg border border-amber-400/40 bg-amber-400/15 px-2.5 py-1.5 text-[10px] font-black text-amber-300 hover:bg-amber-400/25"
                           >
                             END MATCH 🏁
                           </button>
@@ -570,7 +598,7 @@ export default function TournamentsPage() {
         </div>
       </div>
 
-      {/* TOUCHABLE PLAYER PROFILE MODAL (Public View + Admin/Team Direct Payout View) */}
+      {/* TOUCHABLE PLAYER PROFILE MODAL */}
       {selectedPlayerProfile && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
           <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-cyan-500/40 bg-[#0B0D17] p-5 text-white shadow-2xl">
@@ -641,7 +669,6 @@ export default function TournamentsPage() {
               </div>
             </div>
 
-            {/* ADMIN / BOOYA TEAM EXCLUSIVE PAYOUT SECTION */}
             {isSuperAdminOrTeam() && (
               <div className="mt-4 space-y-3 rounded-xl border border-amber-400/40 bg-amber-500/10 p-3.5 text-xs">
                 <p className="font-gaming text-xs text-amber-300">
@@ -713,20 +740,25 @@ export default function TournamentsPage() {
           <div className="relative w-full max-w-md rounded-2xl border border-amber-400/50 bg-[#0B0D17] p-6 text-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h3 className="font-gaming text-lg text-amber-300">⚡ DIRECT UPI PAYMENT</h3>
-              <button onClick={() => setPayingTournament(null)} className="rounded-lg p-1 text-slate-400 hover:text-white">
+              <button
+                onClick={() => setPayingTournament(null)}
+                className="rounded-lg p-1 text-slate-400 hover:text-white"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="mt-4 space-y-4 text-xs">
-              <div className="rounded-xl border border-white/10 bg-[#060812] p-3.5 space-y-2">
+              <div className="space-y-2 rounded-xl border border-white/10 bg-[#060812] p-3.5">
                 <div className="flex justify-between">
                   <span className="text-slate-400">Tournament:</span>
                   <strong className="text-white">{payingTournament.title}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Entry Fee Amount:</span>
-                  <strong className="font-gaming text-sm text-emerald-400">{payingTournament.entryFee}</strong>
+                  <strong className="font-gaming text-sm text-emerald-400">
+                    {payingTournament.entryFee}
+                  </strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Admin UPI ID:</span>
@@ -743,6 +775,7 @@ export default function TournamentsPage() {
                 </a>
 
                 <button
+                  type="button"
                   onClick={() => finalizeJoin(payingTournament.id)}
                   className="w-full rounded-xl border border-emerald-500/40 bg-emerald-500/20 py-3 text-xs font-bold text-emerald-300 hover:bg-emerald-500/30 active:scale-95"
                 >
@@ -754,7 +787,11 @@ export default function TournamentsPage() {
         </div>
       )}
 
-      <CreateTournamentModal isOpen={isCreatorOpen} onClose={() => setIsCreatorOpen(false)} onCreated={handleTournamentCreated} />
+      <CreateTournamentModal
+        isOpen={isCreatorOpen}
+        onClose={() => setIsCreatorOpen(false)}
+        onCreated={handleTournamentCreated}
+      />
     </div>
   );
 }
