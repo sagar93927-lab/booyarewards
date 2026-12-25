@@ -41,7 +41,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const maxW = 420;
+        const maxW = 180;
         const scale = Math.min(1, maxW / img.width);
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
@@ -134,9 +134,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
         if (onCreated) onCreated(savedT);
         onClose();
       }, 600);
-    } catch (err) {
-      setErrorMsg(`Network Error: ${err?.message || 'Server connect nahi hua'}`);
-    } finally {
+    } catch { const fallbackT = { ...newTournament, thumbnail: "" }; const r2 = await fetch(API_URL + "/api/v1/tournaments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fallbackT) }); const d2 = await r2.json(); if (r2.ok) { setSuccessMsg("Tournament Saved in Cloud MongoDB! ✓"); setTimeout(() => { if (onCreated) onCreated(d2.tournament || fallbackT); onClose(); }, 500); } else { setErrorMsg("Save failed."); } } finally {
       setPublishing(false);
     }
   };
