@@ -87,7 +87,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
     }
 
     const newTournament = {
-      id: Date.now(),
+      id: Math.floor(Date.now() / 1000),
       title: formData.title.toUpperCase(),
       game: formData.game,
       categoryKey: formData.category,
