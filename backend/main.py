@@ -271,12 +271,15 @@ async def remove_team_member(username: str):
 
 @app.get("/api/v1/tournaments")
 async def get_tournaments():
-    cursor = tournaments_collection.find({}).sort("id", -1)
-    items = []
-    async for doc in cursor:
-        doc.pop("_id", None)
-        items.append(doc)
-    return {"tournaments": items}
+    try:
+        cursor = tournaments_collection.find({}).sort("id", -1)
+        items = []
+        async for doc in cursor:
+            doc.pop("_id", None)
+            items.append(doc)
+        return {"tournaments": items}
+    except Exception:
+        return {"tournaments": []}
 
 @app.post("/api/v1/tournaments")
 async def create_tournament(t: TournamentCreate):
