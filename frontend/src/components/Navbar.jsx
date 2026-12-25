@@ -1,0 +1,181 @@
+import { useLocation, Link, NavLink } from 'react-router-dom';
+import {
+  Trophy,
+  Wallet,
+  User,
+  Home,
+  Crosshair,
+  Crown,
+  MessageSquare,
+} from 'lucide-react';
+
+export default function Navbar() {
+  const location = useLocation();
+
+  const savedUser = (() => {
+    try {
+      const raw = localStorage.getItem('booyarewards_user');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const isDeveloper = () => {
+    if (!savedUser) return false;
+    const devUsernames = ['admin', 'sagar', 'sagar_ff', 'sagar kumar'];
+    const devEmails = ['sagar93927@gmail.com', 'admin@booyarewards.in'];
+    return (
+      devUsernames.includes(savedUser.username?.toLowerCase()) ||
+      devEmails.includes(savedUser.email?.toLowerCase())
+    );
+  };
+
+  // STRICT RULE: If user is on Landing page ('/'), NEVER show top/bottom app navbars!
+  const isLandingPage = location.pathname === '/';
+  if (isLandingPage) {
+    return null;
+  }
+
+  return (
+    <>
+      {/* Top Desktop App Bar */}
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#050814]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-3.5 py-3 sm:px-6 lg:px-8">
+          <Link to="/tournaments" className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/50 bg-cyan-500/20 shadow-[0_0_15px_rgba(0,240,255,0.4)]">
+              <Trophy className="h-5 w-5 text-cyan-400" />
+            </div>
+            <div>
+              <span className="font-gaming text-xl text-white tracking-wider">
+                BOOYA<span className="text-cyan-400">REWARDS</span>
+              </span>
+            </div>
+          </Link>
+
+          {/* Desktop Links */}
+          <nav className="hidden items-center gap-6 md:flex text-xs font-bold">
+            <NavLink
+              to="/tournaments"
+              className={({ isActive }) =>
+                isActive ? 'text-cyan-400' : 'text-slate-300 hover:text-white'
+              }
+            >
+              ARENA ⚔️
+            </NavLink>
+            <NavLink
+              to="/community"
+              className={({ isActive }) =>
+                isActive ? 'text-cyan-400' : 'text-slate-300 hover:text-white'
+              }
+            >
+              COMMUNITY 📢
+            </NavLink>
+            <NavLink
+              to="/leaderboards"
+              className={({ isActive }) =>
+                isActive ? 'text-cyan-400' : 'text-slate-300 hover:text-white'
+              }
+            >
+              RANKS 👑
+            </NavLink>
+            <NavLink
+              to="/dashboard"
+              className={({ isActive }) =>
+                isActive ? 'text-cyan-400' : 'text-slate-300 hover:text-white'
+              }
+            >
+              MY PROFILE 👤
+            </NavLink>
+          </nav>
+
+          {/* User Quick Info */}
+          <div className="flex items-center gap-2.5">
+            <Link
+              to="/dashboard"
+              className="flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-bold text-amber-300"
+            >
+              <Wallet className="h-3.5 w-3.5" />
+              <span>{savedUser ? savedUser.walletBalance || '₹0' : '₹0'}</span>
+            </Link>
+
+            {savedUser ? (
+              <Link
+                to="/dashboard"
+                className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white"
+              >
+                <User className="h-3.5 w-3.5 text-cyan-400" />
+                <span>@{savedUser.username}</span>
+                {isDeveloper() && (
+                  <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-sky-500 text-[8px] font-black text-black">
+                    ✓
+                  </span>
+                )}
+              </Link>
+            ) : (
+              <Link
+                to="/auth"
+                className="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-black text-black"
+              >
+                LOGIN
+              </Link>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* MOBILE APP FIXED BOTTOM NAV BAR */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/15 bg-[#050814]/98 py-1 backdrop-blur-xl md:hidden">
+        <div className="grid grid-cols-4">
+          <NavLink
+            to="/"
+            className={({ isActive }) =>
+              `flex flex-col items-center py-1.5 text-[10px] font-bold ${
+                isActive ? 'text-cyan-400' : 'text-slate-400'
+              }`
+            }
+          >
+            <Home className="h-4 w-4" />
+            <span>Home</span>
+          </NavLink>
+
+          <NavLink
+            to="/tournaments"
+            className={({ isActive }) =>
+              `flex flex-col items-center py-1.5 text-[10px] font-bold ${
+                isActive ? 'text-cyan-400' : 'text-slate-400'
+              }`
+            }
+          >
+            <Crosshair className="h-4 w-4" />
+            <span>Arena</span>
+          </NavLink>
+
+          <NavLink
+            to="/community"
+            className={({ isActive }) =>
+              `flex flex-col items-center py-1.5 text-[10px] font-bold ${
+                isActive ? 'text-cyan-400' : 'text-slate-400'
+              }`
+            }
+          >
+            <MessageSquare className="h-4 w-4" />
+            <span>Community</span>
+          </NavLink>
+
+          <NavLink
+            to={savedUser ? "/dashboard" : "/auth"}
+            className={({ isActive }) =>
+              `flex flex-col items-center py-1.5 text-[10px] font-bold ${
+                isActive ? 'text-cyan-400' : 'text-slate-400'
+              }`
+            }
+          >
+            <User className="h-4 w-4" />
+            <span>{savedUser ? "Profile" : "Login"}</span>
+          </NavLink>
+        </div>
+      </nav>
+    </>
+  );
+}

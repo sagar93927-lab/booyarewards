@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #060305;
+    color: #F8FAFC;
+  }
+}
+
+.font-gaming,
+.font-landing {
+  font-family: 'Teko', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.font-anime {
+  font-family: 'Permanent Marker', cursive;
+  letter-spacing: 0.05em;
+}
+
+.font-hud,
+.font-display {
+  font-family: 'Chakra Petch', sans-serif;
+}
+
+/* BACKGROUND: Crystal Clear FFWS Stage Photo with light red/gold cinematic vignette */
+.bg-arena-hud {
+  background-color: #060305;
+  background-image:
+    linear-gradient(to bottom, rgba(6, 3, 5, 0.45) 0%, rgba(6, 3, 5, 0.78) 100%),
+    radial-gradient(circle at 85% 15%, rgba(220, 38, 38, 0.20), transparent 50%),
+    radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.15), transparent 45%),
+    url('/ffws-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.clip-esports {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 22px) 0,
+    100% 22px,
+    100% 100%,
+    22px 100%,
+    0 calc(100% - 22px)
+  );
+}

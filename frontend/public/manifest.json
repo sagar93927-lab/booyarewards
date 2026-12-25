@@ -1,0 +1,22 @@
+{
+  "name": "BOOYAREWARDS | Official Esports Arena",
+  "short_name": "BOOYAREWARDS",
+  "description": "Competitive Free Fire Tournaments & Instant UPI Rewards Arena",
+  "start_url": "/tournaments",
+  "display": "standalone",
+  "background_color": "#050814",
+  "theme_color": "#050814",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/ff.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/ff.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
