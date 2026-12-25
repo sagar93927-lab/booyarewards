@@ -4,9 +4,14 @@ from pydantic import BaseModel, EmailStr
 from typing import Optional
 from datetime import datetime
 import re
-from database import users_collection, tournaments_collection
+from database import (
+    users_collection,
+    tournaments_collection,
+    events_collection,
+    team_roles_collection,
+)
 
-app = FastAPI(title="BOOYAREWARDS API", version="2.4")
+app = FastAPI(title="BOOYAREWARDS API", version="2.5")
 
 app.add_middleware(
     CORSMiddleware,
@@ -76,9 +81,24 @@ class PayoutUpdateReq(BaseModel):
     addWin: bool = False
     note: Optional[str] = "Tournament Prize Payout"
 
+class EventCreateReq(BaseModel):
+    id: int
+    title: str
+    subtitle: Optional[str] = ""
+    image: str
+    tag: Optional[str] = "SPECIAL EVENT 🔥"
+
+class TeamMemberAssignReq(BaseModel):
+    username: str
+    roleTitle: str = "BOOYA Moderator"
+    canHostTournaments: bool = False
+    canManagePayouts: bool = False
+    canManageEvents: bool = False
+    canManageCommunity: bool = False
+
 @app.get("/")
 def read_root():
-    return {"message": "BOOYAREWARDS Cloud Backend v2.4 is Live!"}
+    return {"message": "BOOYAREWARDS Cloud Backend v2.5 is Live!"}
 
 @app.post("/api/v1/auth/register")
 async def register_user(user: UserRegister):
@@ -174,6 +194,75 @@ async def update_profile(data: ProfileUpdate):
     updated_user.pop("_id", None)
     updated_user.pop("password", None)
     return {"success": True, "user": updated_user}
+
+# --- EVENT SLIDER BANNERS APIs ---
+
+@app.get("/api/v1/events")
+async def get_events():
+    cursor = events_collection.find({}).sort("id", -1)
+    items = []
+    async for doc in cursor:
+        doc.pop("_id", None)
+        items.append(doc)
+    return {"events": items}
+
+@app.post("/api/v1/events")
+async def create_event(ev: EventCreateReq):
+    ev_dict = ev.dict()
+    await events_collection.insert_one(ev_dict)
+    ev_dict.pop("_id", None)
+    return {"success": True, "event": ev_dict}
+
+@app.delete("/api/v1/events/{ev_id}")
+async def delete_event(ev_id: int):
+    await events_collection.delete_one({"id": ev_id})
+    return {"success": True}
+
+# --- TEAM ROLE & PERMISSION MANAGEMENT APIs ---
+
+@app.get("/api/v1/team")
+async def get_team_members():
+    cursor = team_roles_collection.find({})
+    members = []
+    async for doc in cursor:
+        doc.pop("_id", None)
+        members.append(doc)
+    return {"team": members}
+
+@app.post("/api/v1/team/assign")
+async def assign_team_member(req: TeamMemberAssignReq):
+    clean_u = req.username.strip().lstrip("@")
+    user = await users_collection.find_one({
+        "username": {"$regex": f"^{re.escape(clean_u)}$", "$options": "i"}
+    })
+    if not user:
+        raise HTTPException(status_code=404, detail=f"@{clean_u} naam ka koi registered user nahi mila!")
+
+    member_doc = {
+        "username": user.get("username"),
+        "fullName": user.get("fullName", user.get("username")),
+        "dpPreview": user.get("dpPreview", ""),
+        "roleTitle": req.roleTitle.strip() or "BOOYA Team",
+        "canHostTournaments": req.canHostTournaments,
+        "canManagePayouts": req.canManagePayouts,
+        "canManageEvents": req.canManageEvents,
+        "canManageCommunity": req.canManageCommunity,
+    }
+
+    await team_roles_collection.update_one(
+        {"username": user.get("username")},
+        {"$set": member_doc},
+        upsert=True
+    )
+    return {"success": True, "member": member_doc}
+
+@app.delete("/api/v1/team/{username}")
+async def remove_team_member(username: str):
+    clean_u = username.strip().lstrip("@")
+    await team_roles_collection.delete_one({
+        "username": {"$regex": f"^{re.escape(clean_u)}$", "$options": "i"}
+    })
+    return {"success": True}
 
 # --- TOURNAMENTS & JOINED PLAYERS APIs ---
 

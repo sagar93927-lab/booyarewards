@@ -1,15 +1,16 @@
-import motor.motor_asyncio
+import os
 import certifi
+from motor.motor_asyncio import AsyncIOMotorClient
 
-MONGO_DETAILS = "mongodb+srv://sagar93927_db_user:k1Y4iEbn9xQnpCBX@cluster0.ghrlbw2.mongodb.net/?retryWrites=true&w=majority"
-
-client = motor.motor_asyncio.AsyncIOMotorClient(
-    MONGO_DETAILS,
-    tlsCAFile=certifi.where()
+MONGO_URL = os.getenv(
+    "MONGO_URL",
+    "mongodb+srv://sagar93927_db_user:Sagar%4093927@cluster0.nld0g4u.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
 )
-database = client.booyarewards_db
 
-users_collection = database.get_collection("users")
-tournaments_collection = database.get_collection("tournaments")
-posts_collection = database.get_collection("community_posts")
-queries_collection = database.get_collection("player_queries")
+client = AsyncIOMotorClient(MONGO_URL, tlsCAFile=certifi.where())
+db = client["booyarewards_db"]
+
+users_collection = db["users"]
+tournaments_collection = db["tournaments"]
+events_collection = db["events"]
+team_roles_collection = db["team_roles"]
