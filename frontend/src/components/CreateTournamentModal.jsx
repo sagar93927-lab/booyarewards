@@ -102,7 +102,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
     };
 
     try {
-      const res = await fetch('http://localhost:8000/api/v1/tournaments', {
+      const res = await fetch('https://booyarewards-api.onrender.com/api/v1/tournaments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newTournament),

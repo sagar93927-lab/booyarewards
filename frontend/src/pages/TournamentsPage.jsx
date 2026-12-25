@@ -102,7 +102,7 @@ export default function TournamentsPage() {
 
   const fetchTournaments = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/v1/tournaments');
+      const res = await fetch('https://booyarewards-api.onrender.com/api/v1/tournaments');
       const data = await res.json();
       if (res.ok && Array.isArray(data.tournaments)) {
         setTournaments(data.tournaments);
@@ -152,7 +152,7 @@ export default function TournamentsPage() {
 
   const finalizeJoin = async (tId) => {
     try {
-      const res = await fetch('http://localhost:8000/api/v1/tournaments/join', {
+      const res = await fetch('https://booyarewards-api.onrender.com/api/v1/tournaments/join', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -178,7 +178,7 @@ export default function TournamentsPage() {
 
   const handleEndTournament = async (tId) => {
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/tournaments/${tId}/end`, {
+      const res = await fetch(`https://booyarewards-api.onrender.com/api/v1/tournaments/${tId}/end`, {
         method: 'POST',
       });
       if (res.ok) {
@@ -195,7 +195,7 @@ export default function TournamentsPage() {
     if (!selectedPlayerProfile) return;
     setPayoutMsg('');
     try {
-      const res = await fetch('http://localhost:8000/api/v1/users/payout', {
+      const res = await fetch('https://booyarewards-api.onrender.com/api/v1/users/payout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

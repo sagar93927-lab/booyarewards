@@ -91,7 +91,7 @@ export default function AuthPage() {
     }
 
     try {
-      const response = await fetch('http://localhost:8000/api/v1/auth/register', {
+      const response = await fetch('https://booyarewards-api.onrender.com/api/v1/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(signupData),
@@ -120,7 +120,7 @@ export default function AuthPage() {
     }
 
     try {
-     const response = await fetch('http://localhost:8000/api/v1/auth/login', {
+     const response = await fetch('https://booyarewards-api.onrender.com/api/v1/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(loginData),

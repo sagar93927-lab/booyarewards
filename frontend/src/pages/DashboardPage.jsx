@@ -77,7 +77,7 @@ export default function DashboardPage() {
     const syncFreshUser = async () => {
       try {
         const res = await fetch(
-          `http://localhost:8000/api/v1/users/search?q=${encodeURIComponent(user.username)}`
+          `https://booyarewards-api.onrender.com/api/v1/users/search?q=${encodeURIComponent(user.username)}`
         );
         const data = await res.json();
         if (res.ok && Array.isArray(data.users)) {
@@ -102,7 +102,7 @@ export default function DashboardPage() {
     setSearchError('');
     try {
       const res = await fetch(
-        `http://localhost:8000/api/v1/users/search?q=${encodeURIComponent(queryText)}`
+        `https://booyarewards-api.onrender.com/api/v1/users/search?q=${encodeURIComponent(queryText)}`
       );
       const data = await res.json();
       if (res.ok && Array.isArray(data.users)) {
@@ -152,7 +152,7 @@ export default function DashboardPage() {
     if (!viewingPlayer) return;
     setPayoutSuccess('');
     try {
-      const res = await fetch('http://localhost:8000/api/v1/users/payout', {
+      const res = await fetch('https://booyarewards-api.onrender.com/api/v1/users/payout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -185,7 +185,7 @@ export default function DashboardPage() {
       localStorage.setItem('booyarewards_user', JSON.stringify(updated));
 
       try {
-        const res = await fetch('http://localhost:8000/api/v1/user/update-profile', {
+        const res = await fetch('https://booyarewards-api.onrender.com/api/v1/user/update-profile', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -218,7 +218,7 @@ export default function DashboardPage() {
     }
 
     try {
-      const res = await fetch('http://localhost:8000/api/v1/user/update-profile', {
+      const res = await fetch('https://booyarewards-api.onrender.com/api/v1/user/update-profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
