@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import CreateTournamentModal from '../components/CreateTournamentModal';
 
-const CATEGORIES_DATA = {
+const CATEGORIES_DATA = { all: { id: 'all', title: 'All Matches', badge: '🔥 ALL FORMATS', icon: Trophy },
   last_zone: { id: 'last_zone', title: 'Last Zone Survival', badge: '🛡️ ZERO KILL / HEAL', icon: Shield },
   per_kill: { id: 'per_kill', title: 'Per Kill Mode', badge: '🎯 KILL & EARN', icon: Target },
   hybrid: { id: 'hybrid', title: 'Survival + Per Kill', badge: '🔥 HYBRID ARENA', icon: Flame },
@@ -46,7 +46,7 @@ export default function TournamentsPage() {
   const [tournaments, setTournaments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [matchStatusTab, setMatchStatusTab] = useState('ACTIVE');
-  const [selectedCategory, setSelectedCategory] = useState('last_zone');
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedTier, setSelectedTier] = useState('All');
   const [isCreatorOpen, setIsCreatorOpen] = useState(false);
   const [accessAlert, setAccessAlert] = useState('');
@@ -284,7 +284,7 @@ export default function TournamentsPage() {
   const filteredMatches = tournaments.filter((t) => {
     if ((t.status || 'ACTIVE') !== matchStatusTab) return false;
     if (matchStatusTab === 'ACTIVE') {
-      if ((t.categoryKey || 'last_zone') !== selectedCategory) return false;
+      if (selectedCategory !== 'all' && (t.categoryKey || 'last_zone') !== selectedCategory) return false;
       if (selectedTier !== 'All') {
         const numericFee = parseInt(String(t.entryFee).replace(/\D/g, ''), 10) || 0;
         if (numericFee !== Number(selectedTier)) return false;
