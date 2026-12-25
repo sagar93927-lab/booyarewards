@@ -106,7 +106,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
       entryFee: `₹${formData.entryFee}`,
       winningReward: rewardText,
       startsIn: `${formData.matchDate} at ${formData.matchTime}`,
-      matchTimestamp: Number(new Date(${formData.matchDate}T).getTime()) || 0,
+      matchTimestamp: Number(new Date(formData.matchDate + "T" + formData.matchTime).getTime()) || 0,
       roomPassword: formData.roomPassword,
       thumbnail: formData.thumbnailPreview || '',
       maxSlots: Math.max(2, Number(formData.maxSlots) || 48),
@@ -115,7 +115,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
 
     setPublishing(true);
     try {
-      const res = await fetch(`${API_URL}/api/v1/tournaments`, {
+      await fetch(API_URL + "/").catch(() => {}); const res = await fetch(API_URL + "/api/v1/tournaments", {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newTournament),
