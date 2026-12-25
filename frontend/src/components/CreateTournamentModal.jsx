@@ -1,10 +1,5 @@
 import { useState } from 'react';
-import {
-  CheckCircle2,
-  Sparkles,
-  Users,
-  X,
-} from 'lucide-react';
+import { CheckCircle2, Sparkles, Users, X } from 'lucide-react';
 
 const CATEGORIES = [
   { id: 'last_zone', label: '1. Last Zone Survival (Zero Kill / Only Survival)' },
@@ -13,6 +8,8 @@ const CATEGORIES = [
   { id: 'special', label: '4. Special Challenge (Fist / Sniper / Headshot Only)' },
   { id: 'maha_tandav', label: '5. 6v6 Maha Tandav (Double Cash Prize)' },
 ];
+
+const API_URL = ['https://', 'booyarewards-api', '.onrender.com'].join('');
 
 export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
   const [formData, setFormData] = useState({
@@ -30,6 +27,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
     maxSlots: 48,
   });
 
+  const [publishing, setPublishing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
@@ -40,7 +38,18 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
     if (!file) return;
     const reader = new FileReader();
     reader.onloadend = () => {
-      const img = new Image(); img.onload = () => { const canvas = document.createElement("canvas"); const maxW = 400; const scale = Math.min(1, maxW / img.width); canvas.width = img.width * scale; canvas.height = img.height * scale; canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height); setFormData((prev) => ({ ...prev, thumbnailPreview: canvas.toDataURL("image/jpeg", 0.50) })); }; img.src = reader.result;
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 420;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL('image/jpeg', 0.55);
+        setFormData((prev) => ({ ...prev, thumbnailPreview: compressed }));
+      };
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };
@@ -101,28 +110,34 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
       roomPassword: formData.roomPassword,
       thumbnail: formData.thumbnailPreview || '',
       maxSlots: Math.max(2, Number(formData.maxSlots) || 48),
-      joinedPlayers: [],
-      status: 'ACTIVE',
       createdAt: new Date().toISOString(),
     };
 
+    setPublishing(true);
     try {
-      const apiBase = 'https://booyarewards-api.onrender.com';
-      const res = await fetch(`${apiBase}/api/v1/tournaments`, {
+      const res = await fetch(`${API_URL}/api/v1/tournaments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newTournament),
       });
       const data = await res.json();
-      if (!res.ok) { setErrorMsg(data.detail ? JSON.stringify(data.detail) : 'Failed to save in Cloud MongoDB'); return; } const savedT = data.tournament || newTournament;
 
-      setSuccessMsg('Tournament Created in Cloud MongoDB! Live in Arena.');
+      if (!res.ok) {
+        setErrorMsg(data.detail ? JSON.stringify(data.detail) : 'MongoDB save failed.');
+        setPublishing(false);
+        return;
+      }
+
+      const savedT = data.tournament || { ...newTournament, joinedPlayers: [], status: 'ACTIVE' };
+      setSuccessMsg('Tournament Saved in Cloud MongoDB! ✓');
       setTimeout(() => {
         if (onCreated) onCreated(savedT);
         onClose();
-      }, 900);
-    } catch {
-      setErrorMsg('Backend server se connect nahi ho pa raha! 20 second baad dobara try karein.');
+      }, 600);
+    } catch (err) {
+      setErrorMsg(`Network Error: ${err?.message || 'Server connect nahi hua'}`);
+    } finally {
+      setPublishing(false);
     }
   };
 
@@ -155,7 +170,6 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             </div>
           )}
 
-          {/* 1. Category */}
           <div className="space-y-2.5 rounded-xl border border-amber-500/30 bg-[#070A14] p-4">
             <label className="text-[11px] font-bold tracking-widest text-amber-300">
               1. SELECT FORMAT / CATEGORY *
@@ -200,7 +214,6 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             )}
           </div>
 
-          {/* 2. Title & Thumbnail */}
           <div className="space-y-3 rounded-xl border border-white/10 bg-[#060913] p-4">
             <label className="text-[11px] font-bold tracking-widest text-amber-400">
               2. TITLE & POSTER BANNER
@@ -214,9 +227,9 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             />
             <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-amber-500/30 bg-[#0B0D17] p-3 transition hover:border-amber-400">
               {formData.thumbnailPreview ? (
-                <p className="text-xs font-bold text-amber-300">Poster Selected ✓</p>
+                <p className="text-xs font-bold text-emerald-400">Poster Compressed & Ready ✓</p>
               ) : (
-                <p className="text-xs font-bold text-slate-300">Upload Tournament Poster (Recommended)</p>
+                <p className="text-xs font-bold text-slate-300">Upload Tournament Poster (Optional)</p>
               )}
               <input type="file" accept="image/*" onChange={handleThumbnailUpload} className="hidden" />
             </label>
@@ -224,12 +237,11 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
               type="text"
               value={formData.customPrizeText}
               onChange={(e) => setFormData({ ...formData, customPrizeText: e.target.value })}
-              placeholder="Prize Label (Optional - blank chhodne par 'AS PER POSTER DETAILS' dikhega)"
+              placeholder="Prize Label (Optional)"
               className="w-full rounded-xl border border-white/15 bg-[#0B0D17] px-4 py-2 text-xs text-white outline-none focus:border-amber-400"
             />
           </div>
 
-          {/* 3. Entry Fee Tier (₹5 - ₹25) */}
           <div className="space-y-3 rounded-xl border border-white/10 bg-[#060913] p-4">
             <label className="text-[11px] font-bold tracking-widest text-amber-300">
               3. CHOOSE ENTRY FEE TIER (₹5 - ₹25) *
@@ -264,7 +276,6 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             )}
           </div>
 
-          {/* 4. Schedule & Room Password */}
           <div className="space-y-3 rounded-xl border border-amber-500/30 bg-[#060913] p-4">
             <label className="text-[11px] font-bold tracking-widest text-amber-400">
               4. SCHEDULE & 15-MIN ROOM PASSWORD *
@@ -292,7 +303,6 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             />
           </div>
 
-          {/* 5. Max Players / Room Slots Limit */}
           <div className="space-y-3 rounded-xl border border-emerald-500/30 bg-[#060913] p-4">
             <label className="flex items-center gap-1.5 text-[11px] font-bold tracking-widest text-emerald-300">
               <Users className="h-3.5 w-3.5" />
@@ -307,7 +317,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
                   className={`rounded-xl px-3.5 py-2 text-xs font-black transition ${
                     Number(formData.maxSlots) === slotCount
                       ? 'border border-emerald-400 bg-emerald-400 text-black shadow'
-                      : 'border border-white/10 bg-[#0B0D17] text-slate-300 hover:border-white/25'
+                      : 'border border-white/10 bg-[#0B0D17] text-slate-300'
                   }`}
                 >
                   {slotCount} Players
@@ -320,15 +330,11 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
                 value={formData.maxSlots}
                 onChange={(e) => setFormData({ ...formData, maxSlots: Number(e.target.value) || 48 })}
                 placeholder="Custom"
-                className="w-24 rounded-xl border border-white/15 bg-[#0B0D17] px-3 py-2 text-xs font-bold text-white outline-none focus:border-emerald-400"
+                className="w-24 rounded-xl border border-white/15 bg-[#0B0D17] px-3 py-2 text-xs font-bold text-white outline-none"
               />
             </div>
-            <p className="text-[11px] text-slate-400">
-              Jaise hi <strong>{formData.maxSlots} players</strong> join honge, room automatically lock (<strong>ROOM FULL</strong>) ho jayega!
-            </p>
           </div>
 
-          {/* Submit */}
           <div className="flex gap-3 pt-2">
             <button
               type="button"
@@ -339,9 +345,10 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             </button>
             <button
               type="submit"
+              disabled={publishing}
               className="flex-1 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 py-3.5 text-xs font-black text-black shadow-[0_0_25px_rgba(250,204,21,0.4)] active:scale-95"
             >
-              PUBLISH TOURNAMENT LIVE 🚀
+              {publishing ? 'SAVING TO CLOUD...' : 'PUBLISH TOURNAMENT LIVE 🚀'}
             </button>
           </div>
         </form>
