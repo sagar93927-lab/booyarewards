@@ -154,8 +154,10 @@ export default function DashboardPage() {
       } catch {
         // silent
       }
-      fetchTeamRoles(); fetch(`${API_BASE}/api/v1/users/count`).then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
-      
+      fetchTeamRoles();
+      if (isMainDeveloper()) {
+        fetchPlayers('');
+      }
     };
     initDashboard();
   }, []);
@@ -189,7 +191,7 @@ export default function DashboardPage() {
         canManageEvents: false,
         canManageCommunity: false,
       });
-      fetchTeamRoles(); fetch(`${API_BASE}/api/v1/users/count`).then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
+      fetchTeamRoles();
     } catch {
       setTeamErr('Backend server se connect nahi ho pa raha.');
     }
@@ -203,7 +205,7 @@ export default function DashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedPayload),
       });
-      if (res.ok) fetchTeamRoles(); fetch(`${API_BASE}/api/v1/users/count`).then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
+      if (res.ok) fetchTeamRoles();
     } catch {
       // silent
     }
@@ -216,7 +218,7 @@ export default function DashboardPage() {
       });
       if (res.ok) {
         setTeamMsg(`@${targetUsername} ko BOOYA Team se unallot (remove) kar diya gaya.`);
-        fetchTeamRoles(); fetch(`${API_BASE}/api/v1/users/count`).then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
+        fetchTeamRoles();
       }
     } catch {
       // silent
@@ -875,7 +877,7 @@ export default function DashboardPage() {
                   onChange={(e) => {
                     const val = e.target.value;
                     setSearchQuery(val);
-                    if (!val.trim()) { setSearchResults([]); }
+                    fetchPlayers(val);
                   }}
                   placeholder="Type @username, Free Fire UID, or Name..."
                   className="w-full rounded-xl border border-white/15 bg-[#070709] py-2.5 pl-10 pr-4 text-xs font-semibold text-white outline-none focus:border-emerald-400"
@@ -892,7 +894,7 @@ export default function DashboardPage() {
             {searchError && <p className="mt-3 text-xs font-semibold text-red-400">{searchError}</p>}
 
             <div className="mt-4">
-              <p className="mb-2 text-[10px] font-bold text-slate-400">{searchQuery.trim() ? "MATCHING PLAYERS (" + searchResults.length + ")" : ""}</p>
+              <p className="mb-2 text-[10px] font-bold text-slate-400">MATCHING PLAYERS ({searchResults.length})</p>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {searchResults.map((p, idx) => (
                   <button
@@ -925,8 +927,7 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <div className="rounded-2xl border border-amber-400/40 bg-[#111115] px-5 py-4 flex items-center justify-between"><span className="font-gaming text-base text-amber-300">👥 TOTAL REGISTERED SIGN-UPS ON BOOYAREWARDS</span><span className="font-gaming text-2xl text-emerald-400">{totalSignups}</span></div>
-{/* 4. SEPARATE OPTION 2: FOUNDER / DEVELOPER TEAM ALLOT & PERMISSION MANAGER */}
+        {/* 4. SEPARATE OPTION 2: FOUNDER / DEVELOPER TEAM ALLOT & PERMISSION MANAGER */}
         {!isInspectingOther && isMainDeveloper() && (
           <div className="rounded-2xl border border-amber-400/50 bg-gradient-to-br from-[#16130a] to-[#111115] p-5 shadow-xl sm:p-6">
             <div className="flex items-center gap-2.5 border-b border-white/10 pb-3">
