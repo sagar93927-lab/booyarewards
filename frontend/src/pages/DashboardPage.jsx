@@ -154,7 +154,7 @@ export default function DashboardPage() {
       } catch {
         // silent
       }
-      fetchTeamRoles();
+      fetchTeamRoles(); fetch(`${API_BASE}/api/v1/users/count`).then(r=>r.json()).then(d=>{ if(typeof d.totalUsers==="number") setTotalRegisteredUsers(d.totalUsers); }).catch(()=>{});
       
     };
     initDashboard();
@@ -189,7 +189,7 @@ export default function DashboardPage() {
         canManageEvents: false,
         canManageCommunity: false,
       });
-      fetchTeamRoles();
+      fetchTeamRoles(); fetch(`${API_BASE}/api/v1/users/count`).then(r=>r.json()).then(d=>{ if(typeof d.totalUsers==="number") setTotalRegisteredUsers(d.totalUsers); }).catch(()=>{});
     } catch {
       setTeamErr('Backend server se connect nahi ho pa raha.');
     }
@@ -203,7 +203,7 @@ export default function DashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedPayload),
       });
-      if (res.ok) fetchTeamRoles();
+      if (res.ok) fetchTeamRoles(); fetch(`${API_BASE}/api/v1/users/count`).then(r=>r.json()).then(d=>{ if(typeof d.totalUsers==="number") setTotalRegisteredUsers(d.totalUsers); }).catch(()=>{});
     } catch {
       // silent
     }
@@ -216,7 +216,7 @@ export default function DashboardPage() {
       });
       if (res.ok) {
         setTeamMsg(`@${targetUsername} ko BOOYA Team se unallot (remove) kar diya gaya.`);
-        fetchTeamRoles();
+        fetchTeamRoles(); fetch(`${API_BASE}/api/v1/users/count`).then(r=>r.json()).then(d=>{ if(typeof d.totalUsers==="number") setTotalRegisteredUsers(d.totalUsers); }).catch(()=>{});
       }
     } catch {
       // silent
@@ -925,7 +925,7 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <div className="mt-4 flex items-center justify-between rounded-2xl border border-amber-400/40 bg-[#111115] px-5 py-4"><span className="font-gaming text-sm text-amber-300">👥 TOTAL REGISTERED SIGN-UPS ON BOOYAREWARDS</span><span className="font-gaming text-2xl text-emerald-400">{searchResults.length > 0 && !searchQuery.trim() ? searchResults.length : "LIVE"}</span></div>
+        <div className="mt-4 flex items-center justify-between rounded-2xl border border-amber-400/40 bg-[#111115] px-5 py-4"><span className="font-gaming text-sm text-amber-300">👥 TOTAL REGISTERED SIGN-UPS ON BOOYAREWARDS</span><span className="font-gaming text-2xl text-emerald-400">{totalRegisteredUsers}</span></div>
 {/* 4. SEPARATE OPTION 2: FOUNDER / DEVELOPER TEAM ALLOT & PERMISSION MANAGER */}
         {!isInspectingOther && isMainDeveloper() && (
           <div className="rounded-2xl border border-amber-400/50 bg-gradient-to-br from-[#16130a] to-[#111115] p-5 shadow-xl sm:p-6">
