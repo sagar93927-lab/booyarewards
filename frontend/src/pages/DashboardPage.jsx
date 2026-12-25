@@ -2,18 +2,26 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
+  Award,
   Camera,
+  Check,
+  Copy,
   Crown,
   Edit3,
   Eye,
   EyeOff,
+  Flame,
   Gamepad2,
   LogOut,
   Save,
   Search,
   ShieldCheck,
+  Sparkles,
+  Trophy,
   Wallet,
 } from 'lucide-react';
+
+const API_BASE = 'https://booyarewards-api' + '.onrender.com';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -33,9 +41,9 @@ export default function DashboardPage() {
     }
   }, [user, navigate]);
 
-  // FULL PROFILE EDIT STATES (Pre-filled so existing data never vanishes!)
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [showNewPass, setShowNewPass] = useState(false);
+  const [copiedUid, setCopiedUid] = useState(false);
   const [editForm, setEditForm] = useState({
     fullName: '',
     newEmail: '',
@@ -72,12 +80,11 @@ export default function DashboardPage() {
     );
   };
 
-  // Fresh sync of logged-in user from MongoDB
   useEffect(() => {
     const syncFreshUser = async () => {
       try {
         const res = await fetch(
-          `https://booyarewards-api.onrender.com/api/v1/users/search?q=${encodeURIComponent(user.username)}`
+          `${API_BASE}/api/v1/users/search?q=${encodeURIComponent(user.username)}`
         );
         const data = await res.json();
         if (res.ok && Array.isArray(data.users)) {
@@ -102,7 +109,7 @@ export default function DashboardPage() {
     setSearchError('');
     try {
       const res = await fetch(
-        `https://booyarewards-api.onrender.com/api/v1/users/search?q=${encodeURIComponent(queryText)}`
+        `${API_BASE}/api/v1/users/search?q=${encodeURIComponent(queryText)}`
       );
       const data = await res.json();
       if (res.ok && Array.isArray(data.users)) {
@@ -111,7 +118,7 @@ export default function DashboardPage() {
         setSearchError('Players load nahi ho paye.');
       }
     } catch {
-      setSearchError('Backend server se connect nahi ho pa raha! Check karein ki uvicorn chalu hai.');
+      setSearchError('Backend server wake up ho raha hai—20 second baad retry karein.');
     } finally {
       setSearching(false);
     }
@@ -125,7 +132,6 @@ export default function DashboardPage() {
 
   const handleOpenEditForm = () => {
     if (!isEditingProfile) {
-      // Pre-fill every existing field from current user profile
       setEditForm({
         fullName: user.fullName || '',
         newEmail: user.email || '',
@@ -143,6 +149,13 @@ export default function DashboardPage() {
     setIsEditingProfile(!isEditingProfile);
   };
 
+  const handleCopyUid = (uid) => {
+    if (!uid) return;
+    navigator.clipboard.writeText(String(uid));
+    setCopiedUid(true);
+    setTimeout(() => setCopiedUid(false), 2000);
+  };
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     fetchPlayers(searchQuery);
@@ -152,7 +165,7 @@ export default function DashboardPage() {
     if (!viewingPlayer) return;
     setPayoutSuccess('');
     try {
-      const res = await fetch('https://booyarewards-api.onrender.com/api/v1/users/payout', {
+      const res = await fetch(`${API_BASE}/api/v1/users/payout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -185,7 +198,7 @@ export default function DashboardPage() {
       localStorage.setItem('booyarewards_user', JSON.stringify(updated));
 
       try {
-        const res = await fetch('https://booyarewards-api.onrender.com/api/v1/user/update-profile', {
+        const res = await fetch(`${API_BASE}/api/v1/user/update-profile`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -218,7 +231,7 @@ export default function DashboardPage() {
     }
 
     try {
-      const res = await fetch('https://booyarewards-api.onrender.com/api/v1/user/update-profile', {
+      const res = await fetch(`${API_BASE}/api/v1/user/update-profile`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -251,7 +264,7 @@ export default function DashboardPage() {
         setTimeout(() => setSaveProfileMsg(''), 3500);
       }
     } catch {
-      setSaveProfileErr('Backend server se connect nahi ho pa raha! Check karein ki uvicorn chalu hai.');
+      setSaveProfileErr('Backend server se connect nahi ho pa raha! 20 second baad try karein.');
     }
   };
 
@@ -274,6 +287,10 @@ export default function DashboardPage() {
       ? 'DIAMOND ELITE 💎'
       : 'RISING WARRIOR 🛡️';
   const xpPercent = Math.min(100, Math.round(((xp % 250) / 250) * 100));
+
+  const totalMatches = Number(activeProfile.matches || 0);
+  const totalWins = Number(activeProfile.wins || 0);
+  const winRate = totalMatches > 0 ? Math.round((totalWins / totalMatches) * 100) : 0;
 
   const matchHistory = [...(activeProfile.matchHistory || [])].reverse();
   const payoutHistory = [...(activeProfile.payoutHistory || [])].reverse();
@@ -350,60 +367,95 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* MAIN FULL PROFILE CARD */}
-        <div className="rounded-2xl border border-white/10 bg-[#111115] p-5 shadow-xl sm:p-7">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-              <div className="relative shrink-0">
-                {activeProfile.dpPreview ? (
-                  <img
-                    src={activeProfile.dpPreview}
-                    alt={activeProfile.username}
-                    className="h-20 w-20 rounded-full border-2 border-amber-400 object-cover sm:h-24 sm:w-24"
-                  />
-                ) : (
-                  <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-amber-400 bg-amber-500/15 font-gaming text-3xl text-amber-300 sm:h-24 sm:w-24">
-                    {(activeProfile.username || 'P')[0].toUpperCase()}
-                  </div>
-                )}
-                {!isInspectingOther && (
-                  <label className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-amber-400 text-black shadow-lg hover:bg-amber-300">
-                    <Camera className="h-4 w-4" />
-                    <input type="file" accept="image/*" onChange={handleDpUpload} className="hidden" />
-                  </label>
-                )}
-              </div>
+        {/* ROYAL ESPORTS PLAYER CARD WITH COVER BANNER */}
+        <div className="overflow-hidden rounded-2xl border border-amber-400/30 bg-[#111115] shadow-[0_0_35px_rgba(250,204,21,0.1)]">
+          {/* Royal Golden-Black Cover Strip */}
+          <div className="relative h-24 w-full bg-gradient-to-r from-[#1a1506] via-amber-500/25 to-[#121216] sm:h-28">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(250,204,21,0.22),transparent_60%)]" />
+            <div className="absolute right-4 top-3 flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-black/60 px-3 py-1 text-[10px] font-black text-amber-300 backdrop-blur-md">
+              <Sparkles className="h-3 w-3" /> BOOYAREWARDS ELITE CARD
+            </div>
+          </div>
 
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-gaming text-xl text-white sm:text-2xl">
-                    {activeProfile.fullName || activeProfile.username}
-                  </h1>
-                  {!isInspectingOther && isSuperAdminOrTeam() ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-black text-amber-300">
-                      <Crown className="h-3 w-3" /> DEVELOPER / TEAM
-                    </span>
+          <div className="px-5 pb-6 sm:px-7">
+            <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+                {/* Glowing Golden DP Ring */}
+                <div className="relative w-fit shrink-0">
+                  {activeProfile.dpPreview ? (
+                    <img
+                      src={activeProfile.dpPreview}
+                      alt={activeProfile.username}
+                      className="h-24 w-24 rounded-full border-4 border-amber-400 bg-[#070709] object-cover shadow-[0_0_25px_rgba(250,204,21,0.45)] sm:h-28 sm:w-28"
+                    />
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-black text-amber-300">
-                      <ShieldCheck className="h-3 w-3" /> VERIFIED PLAYER
-                    </span>
+                    <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-amber-400 bg-[#181611] font-gaming text-3xl text-amber-300 shadow-[0_0_25px_rgba(250,204,21,0.4)] sm:h-28 sm:w-28">
+                      {(activeProfile.username || 'P')[0].toUpperCase()}
+                    </div>
                   )}
-
-                  {/* PENCIL ICON TO EDIT FULL PROFILE, EMAIL, PASSWORD & UPI ID */}
                   {!isInspectingOther && (
-                    <button
-                      onClick={handleOpenEditForm}
-                      className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-[10px] font-black text-amber-300 hover:bg-amber-500/25"
-                      title="Edit Profile, Email, Password & UPI ID"
-                    >
-                      <Edit3 className="h-3.5 w-3.5" /> EDIT PROFILE
-                    </button>
+                    <label className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-[#111115] bg-amber-400 text-black shadow-lg hover:bg-amber-300">
+                      <Camera className="h-4 w-4" />
+                      <input type="file" accept="image/*" onChange={handleDpUpload} className="hidden" />
+                    </label>
                   )}
                 </div>
 
-                <p className="text-xs font-bold text-amber-400">@{activeProfile.username}</p>
-                <p className="mt-1 text-xs text-slate-300">{activeProfile.bio}</p>
+                <div className="pt-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="font-gaming text-xl text-white sm:text-2xl">
+                      {activeProfile.fullName || activeProfile.username}
+                    </h1>
+                    {!isInspectingOther && isSuperAdminOrTeam() ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-black text-amber-300">
+                        <Crown className="h-3 w-3" /> DEVELOPER / TEAM
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-black text-amber-300">
+                        <ShieldCheck className="h-3 w-3" /> VERIFIED PRO
+                      </span>
+                    )}
 
+                    {!isInspectingOther && (
+                      <button
+                        onClick={handleOpenEditForm}
+                        className="inline-flex items-center gap-1 rounded-lg border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[10px] font-black text-amber-300 hover:bg-amber-400/25"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" /> EDIT PROFILE
+                      </button>
+                    )}
+                  </div>
+
+                  <p className="text-xs font-bold text-amber-400">@{activeProfile.username}</p>
+                </div>
+              </div>
+
+              {!isInspectingOther && (
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center justify-center gap-2 self-start rounded-xl border border-red-500/40 bg-red-500/15 px-4 py-2 text-xs font-bold text-red-300 hover:bg-red-500/25 sm:self-end"
+                >
+                  <LogOut className="h-4 w-4" /> LOGOUT
+                </button>
+              )}
+            </div>
+
+            {/* Bio, Instagram & Achievement Badges */}
+            <div className="mt-4 space-y-2.5">
+              <p className="text-xs text-slate-300 sm:text-sm">{activeProfile.bio}</p>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold text-amber-300">
+                  <Flame className="h-3 w-3" /> ARENA CONTENDER
+                </span>
+                {totalWins > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-300">
+                    <Trophy className="h-3 w-3" /> BOOYAH CHAMPION ({totalWins}x)
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-bold text-slate-300">
+                  <Award className="h-3 w-3 text-amber-400" /> WIN RATE: {winRate}%
+                </span>
                 {activeProfile.instaLink && (
                   <a
                     href={
@@ -413,239 +465,240 @@ export default function DashboardPage() {
                     }
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1 inline-block text-[11px] font-bold text-pink-400 hover:underline"
+                    className="inline-flex items-center gap-1 rounded-lg border border-pink-500/30 bg-pink-500/10 px-2.5 py-1 text-[10px] font-bold text-pink-400 hover:bg-pink-500/20"
                   >
-                    📸 Instagram: {activeProfile.instaLink}
+                    📸 {activeProfile.instaLink}
                   </a>
                 )}
-
-                {saveProfileMsg && (
-                  <p className="mt-1.5 text-xs font-bold text-emerald-400">{saveProfileMsg}</p>
-                )}
               </div>
+
+              {saveProfileMsg && (
+                <p className="text-xs font-bold text-emerald-400">{saveProfileMsg}</p>
+              )}
             </div>
 
-            {!isInspectingOther && (
-              <button
-                onClick={handleLogout}
-                className="flex items-center justify-center gap-2 self-start rounded-xl border border-red-500/40 bg-red-500/15 px-4 py-2.5 text-xs font-bold text-red-300 hover:bg-red-500/25 sm:self-center"
+            {/* FULL EDIT PROFILE FORM */}
+            {!isInspectingOther && isEditingProfile && (
+              <form
+                onSubmit={handleSaveFullProfile}
+                className="mt-5 space-y-4 rounded-2xl border border-amber-400/40 bg-[#070709] p-4 sm:p-5"
               >
-                <LogOut className="h-4 w-4" /> LOGOUT
-              </button>
-            )}
-          </div>
+                <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                  <h3 className="font-gaming text-sm text-amber-300">
+                    ✏️ EDIT PROFILE, EMAIL, PASSWORD & UPI ID
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingProfile(false)}
+                    className="text-xs font-bold text-slate-400 hover:text-white"
+                  >
+                    Close ✕
+                  </button>
+                </div>
 
-          {/* FULL EDIT PROFILE FORM (Pre-filled + Email & Password Change) */}
-          {!isInspectingOther && isEditingProfile && (
-            <form
-              onSubmit={handleSaveFullProfile}
-              className="mt-5 space-y-4 rounded-2xl border border-amber-400/40 bg-[#070709] p-4 sm:p-5"
-            >
-              <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                <h3 className="font-gaming text-sm text-amber-300">
-                  ✏️ EDIT PROFILE, EMAIL, PASSWORD & UPI ID
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setIsEditingProfile(false)}
-                  className="text-xs font-bold text-slate-400 hover:text-white"
-                >
-                  Close ✕
-                </button>
-              </div>
+                {saveProfileErr && (
+                  <div className="rounded-xl border border-red-500/40 bg-red-500/15 p-2.5 text-xs font-semibold text-red-300">
+                    {saveProfileErr}
+                  </div>
+                )}
 
-              {saveProfileErr && (
-                <div className="rounded-xl border border-red-500/40 bg-red-500/15 p-2.5 text-xs font-semibold text-red-300">
-                  {saveProfileErr}
-                </div>
-              )}
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-slate-300">Full Name</label>
-                  <input
-                    type="text"
-                    value={editForm.fullName}
-                    onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-slate-300">
-                    Mobile / WhatsApp Number
-                  </label>
-                  <input
-                    type="tel"
-                    maxLength={10}
-                    value={editForm.phone}
-                    onChange={(e) =>
-                      setEditForm({ ...editForm, phone: e.target.value.replace(/\D/g, '') })
-                    }
-                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-amber-300">
-                    Registered Email Address
-                  </label>
-                  <input
-                    type="email"
-                    value={editForm.newEmail}
-                    onChange={(e) => setEditForm({ ...editForm, newEmail: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-amber-300">
-                    New Password (Optional - min 6 chars)
-                  </label>
-                  <div className="relative">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-slate-300">Full Name</label>
                     <input
-                      type={showNewPass ? 'text' : 'password'}
-                      value={editForm.newPassword}
-                      onChange={(e) => setEditForm({ ...editForm, newPassword: e.target.value })}
-                      placeholder="Leave blank to keep old password"
-                      className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 pr-9 text-xs text-white outline-none focus:border-amber-400"
+                      type="text"
+                      value={editForm.fullName}
+                      onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
+                      className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowNewPass(!showNewPass)}
-                      className="absolute right-2.5 top-2 text-slate-400 hover:text-white"
-                    >
-                      {showNewPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-slate-300">
+                      Mobile / WhatsApp Number
+                    </label>
+                    <input
+                      type="tel"
+                      maxLength={10}
+                      value={editForm.phone}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, phone: e.target.value.replace(/\D/g, '') })
+                      }
+                      className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-amber-300">
+                      Registered Email Address
+                    </label>
+                    <input
+                      type="email"
+                      value={editForm.newEmail}
+                      onChange={(e) => setEditForm({ ...editForm, newEmail: e.target.value })}
+                      className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-amber-300">
+                      New Password (Optional - min 6 chars)
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showNewPass ? 'text' : 'password'}
+                        value={editForm.newPassword}
+                        onChange={(e) => setEditForm({ ...editForm, newPassword: e.target.value })}
+                        placeholder="Leave blank to keep old password"
+                        className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 pr-9 text-xs text-white outline-none focus:border-amber-400"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPass(!showNewPass)}
+                        className="absolute right-2.5 top-2 text-slate-400 hover:text-white"
+                      >
+                        {showNewPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-slate-300">
+                      Free Fire In-Game Name (IGN)
+                    </label>
+                    <input
+                      type="text"
+                      value={editForm.ffName}
+                      onChange={(e) => setEditForm({ ...editForm, ffName: e.target.value })}
+                      className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-slate-300">
+                      Free Fire UID
+                    </label>
+                    <input
+                      type="text"
+                      value={editForm.ffUid}
+                      onChange={(e) => setEditForm({ ...editForm, ffUid: e.target.value })}
+                      className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-emerald-400">
+                      Payout UPI ID (Prize Money lene ke liye) *
+                    </label>
+                    <input
+                      type="text"
+                      value={editForm.upiId}
+                      onChange={(e) => setEditForm({ ...editForm, upiId: e.target.value })}
+                      placeholder="e.g. yourname@ybl or 9876543210@paytm"
+                      className="w-full rounded-xl border border-emerald-500/40 bg-[#111115] px-3 py-2 text-xs font-mono text-emerald-300 outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-pink-400">
+                      Instagram ID ya Link
+                    </label>
+                    <input
+                      type="text"
+                      value={editForm.instaLink}
+                      onChange={(e) => setEditForm({ ...editForm, instaLink: e.target.value })}
+                      placeholder="e.g. @sagar_ff"
+                      className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-pink-400"
+                    />
                   </div>
                 </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-slate-300">
-                    Free Fire In-Game Name (IGN)
-                  </label>
-                  <input
-                    type="text"
-                    value={editForm.ffName}
-                    onChange={(e) => setEditForm({ ...editForm, ffName: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-slate-300">
-                    Free Fire UID
-                  </label>
-                  <input
-                    type="text"
-                    value={editForm.ffUid}
-                    onChange={(e) => setEditForm({ ...editForm, ffUid: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-emerald-400">
-                    Payout UPI ID (Prize Money lene ke liye) *
-                  </label>
-                  <input
-                    type="text"
-                    value={editForm.upiId}
-                    onChange={(e) => setEditForm({ ...editForm, upiId: e.target.value })}
-                    placeholder="e.g. yourname@ybl or 9876543210@paytm"
-                    className="w-full rounded-xl border border-emerald-500/40 bg-[#111115] px-3 py-2 text-xs font-mono text-emerald-300 outline-none focus:border-emerald-400"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-pink-400">
-                    Instagram ID ya Link
-                  </label>
-                  <input
-                    type="text"
-                    value={editForm.instaLink}
-                    onChange={(e) => setEditForm({ ...editForm, instaLink: e.target.value })}
-                    placeholder="e.g. @sagar_ff"
-                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-pink-400"
-                  />
-                </div>
-              </div>
 
-              <div>
-                <label className="mb-1 block text-[11px] font-bold text-slate-300">Gaming Bio</label>
-                <input
-                  type="text"
-                  value={editForm.bio}
-                  onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
-                  placeholder="Apne baare mein likhein..."
-                  className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold text-slate-300">Gaming Bio</label>
+                  <input
+                    type="text"
+                    value={editForm.bio}
+                    onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
+                    placeholder="Apne baare mein likhein..."
+                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                <div className="flex gap-2.5 pt-1">
+                  <button
+                    type="submit"
+                    className="flex items-center gap-1.5 rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-black text-black hover:bg-amber-300"
+                  >
+                    <Save className="h-4 w-4" /> SAVE PROFILE CHANGES
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingProfile(false)}
+                    className="rounded-xl bg-white/10 px-4 py-2.5 text-xs font-bold text-slate-300"
+                  >
+                    CANCEL
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* RANK & XP PROGRESS BAR */}
+            <div className="mt-5 rounded-xl border border-amber-500/30 bg-[#070709] p-3.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-gaming text-amber-300">
+                  LEVEL {level} • {rankTitle}
+                </span>
+                <span className="font-mono text-[11px] text-slate-400">{xp} XP</span>
+              </div>
+              <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 shadow-[0_0_12px_rgba(250,204,21,0.6)] transition-all"
+                  style={{ width: `${xpPercent}%` }}
                 />
               </div>
+            </div>
 
-              <div className="flex gap-2.5 pt-1">
-                <button
-                  type="submit"
-                  className="flex items-center gap-1.5 rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-black text-black hover:bg-amber-300"
-                >
-                  <Save className="h-4 w-4" /> SAVE PROFILE CHANGES
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsEditingProfile(false)}
-                  className="rounded-xl bg-white/10 px-4 py-2.5 text-xs font-bold text-slate-300"
-                >
-                  CANCEL
-                </button>
+            {/* 4 PRO ESPORTS STATS CARDS */}
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-xl border border-emerald-500/25 bg-gradient-to-b from-emerald-500/10 to-[#070709] p-3.5">
+                <p className="text-[10px] font-bold text-slate-400">WINNINGS WALLET</p>
+                <p className="font-gaming mt-1 text-xl text-emerald-400">
+                  {activeProfile.walletBalance || '₹0'}
+                </p>
               </div>
-            </form>
-          )}
-
-          {/* RANK & XP PROGRESS BAR */}
-          <div className="mt-5 rounded-xl border border-amber-500/25 bg-[#070709] p-3.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-gaming text-amber-300">
-                LEVEL {level} • {rankTitle}
-              </span>
-              <span className="font-mono text-[11px] text-slate-400">{xp} XP</span>
-            </div>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-400 transition-all"
-                style={{ width: `${xpPercent}%` }}
-              />
-            </div>
-          </div>
-
-          {/* 4 STATS CARDS */}
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-white/10 bg-[#070709] p-3.5">
-              <p className="text-[10px] font-bold text-slate-400">WINNINGS WALLET</p>
-              <p className="font-gaming mt-1 text-xl text-emerald-400">
-                {activeProfile.walletBalance || '₹0'}
-              </p>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-[#070709] p-3.5">
-              <p className="text-[10px] font-bold text-slate-400">FREE FIRE UID</p>
-              <p className="font-mono mt-1 text-sm font-bold text-amber-300">
-                {activeProfile.ffUid || 'Not Set'}
-              </p>
-              <p className="text-[10px] text-slate-400">{activeProfile.ffName || ''}</p>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-[#070709] p-3.5">
-              <p className="text-[10px] font-bold text-slate-400">MATCHES / WINS</p>
-              <p className="font-gaming mt-1 text-xl text-amber-300">
-                {activeProfile.matches || 0} / {activeProfile.wins || 0} 🏆
-              </p>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-[#070709] p-3.5">
-              <p className="text-[10px] font-bold text-slate-400">PAYOUT UPI ID</p>
-              <p className="font-mono mt-1 truncate text-xs font-bold text-emerald-400">
-                {activeProfile.upiId || 'Not Set'}
-              </p>
+              <div className="rounded-xl border border-amber-500/25 bg-gradient-to-b from-amber-500/10 to-[#070709] p-3.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-[10px] font-bold text-slate-400">FREE FIRE UID</p>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyUid(activeProfile.ffUid)}
+                    className="text-amber-300 hover:text-white"
+                    title="Copy UID"
+                  >
+                    {copiedUid ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  </button>
+                </div>
+                <p className="font-mono mt-1 text-sm font-bold text-amber-300">
+                  {activeProfile.ffUid || 'Not Set'}
+                </p>
+                <p className="truncate text-[10px] text-slate-400">{activeProfile.ffName || ''}</p>
+              </div>
+              <div className="rounded-xl border border-amber-500/25 bg-gradient-to-b from-amber-500/10 to-[#070709] p-3.5">
+                <p className="text-[10px] font-bold text-slate-400">MATCHES / WINS</p>
+                <p className="font-gaming mt-1 text-xl text-amber-300">
+                  {totalMatches} / {totalWins} 🏆
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#070709] p-3.5">
+                <p className="text-[10px] font-bold text-slate-400">PAYOUT UPI ID</p>
+                <p className="font-mono mt-1 truncate text-xs font-bold text-emerald-400">
+                  {activeProfile.upiId || 'Not Set'}
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
         {/* EXCLUSIVE DEVELOPER & ALLOTTED BOOYA TEAM PLAYER SEARCH BAR */}
         {!isInspectingOther && isSuperAdminOrTeam() && (
-          <div className="rounded-2xl border border-amber-400/40 bg-gradient-to-br from-[#111115] to-[#13111c] p-5 shadow-xl sm:p-6">
+          <div className="rounded-2xl border border-amber-400/40 bg-gradient-to-br from-[#111115] to-[#17140b] p-5 shadow-xl sm:p-6">
             <div className="flex items-center gap-2">
               <Crown className="h-5 w-5 text-amber-400" />
               <div>
-                <h2 className="font-gaming text-lg text-amber-300">
+                <h2 className="font-gaming text-base text-amber-300 sm:text-lg">
                   DEVELOPER & BOOYA TEAM — PLAYER SEARCH & PAYOUT HUB
                 </h2>
                 <p className="text-[11px] text-slate-400">
@@ -730,7 +783,7 @@ export default function DashboardPage() {
 
         {/* RICH PLAYER HISTORY & ACCOUNT DETAILS TABS */}
         <div className="rounded-2xl border border-white/10 bg-[#111115] p-5 shadow-xl sm:p-6">
-          <div className="flex gap-2 border-b border-white/10 pb-3">
+          <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
             <button
               onClick={() => setProfileTab('matches')}
               className={`rounded-lg px-3.5 py-2 text-xs font-black transition ${

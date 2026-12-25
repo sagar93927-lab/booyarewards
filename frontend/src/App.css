@@ -203,3 +203,11 @@ body {
   width: max-content;
   animation: marqueeScroll 22s linear infinite;
 }
+body {
+  font-family: 'Rajdhani', sans-serif;
+}
+.font-gaming,
+.font-landing {
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 0.04em;
+}
