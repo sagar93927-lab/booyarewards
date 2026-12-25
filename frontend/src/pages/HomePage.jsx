@@ -2,23 +2,22 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Award,
   CheckCircle2,
   Crown,
+  Download,
   Flame,
   Headphones,
   Lock,
   ShieldCheck,
-  Sparkles,
+  Smartphone,
   Trophy,
   Users,
   Wallet,
-  Zap,
+  X,
 } from 'lucide-react';
 
 const API_BASE = 'https://booyarewards-api.onrender.com';
 
-// 65+ Authentic Indian Boys & Girls Names + Cities for Live Activity Bubble
 const LIVE_ACTIVITY_FEED = [
   { name: 'Yash Raj', city: 'Patna', action: 'Signed up & joined Last Zone Survival', time: '8s ago' },
   { name: 'Ananya Sharma', city: 'Delhi', action: 'Joined Per Kill Mode (₹15)', time: '14s ago' },
@@ -84,7 +83,6 @@ const LIVE_ACTIVITY_FEED = [
   { name: 'Payal Sharma', city: 'Kota', action: 'Joined Last Zone Survival', time: '19m ago' },
 ];
 
-// This Week Top 5 Winners (Total Weekly Payout > ₹5,000 = ₹5,940)
 const WEEKLY_TOP_WINNERS = [
   {
     rank: 1,
@@ -143,9 +141,14 @@ export default function HomePage() {
   const [liveMatches, setLiveMatches] = useState([]);
   const [loadingMatches, setLoadingMatches] = useState(true);
 
-  // Live Social Proof Bubble State
-  const [bubbleIndex, setBubbleIndex] = useState(() => Math.floor(Math.random() * LIVE_ACTIVITY_FEED.length));
+  const [bubbleIndex, setBubbleIndex] = useState(() =>
+    Math.floor(Math.random() * LIVE_ACTIVITY_FEED.length)
+  );
   const [bubbleVisible, setBubbleVisible] = useState(true);
+
+  // Direct PWA App Install Prompt State
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [showInstallHelpModal, setShowInstallHelpModal] = useState(false);
 
   const currentUser = (() => {
     try {
@@ -157,6 +160,27 @@ export default function HomePage() {
   })();
 
   useEffect(() => {
+    const handleBeforeInstall = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+  }, []);
+
+  const handleInstallAppClick = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setDeferredPrompt(null);
+      }
+    } else {
+      setShowInstallHelpModal(true);
+    }
+  };
+
+  useEffect(() => {
     const loadRealTournaments = async () => {
       try {
         const res = await fetch(`${API_BASE}/api/v1/tournaments`);
@@ -166,7 +190,7 @@ export default function HomePage() {
           setLiveMatches(activeOnly.slice(0, 3));
         }
       } catch {
-        // silent fallback
+        // silent
       } finally {
         setLoadingMatches(false);
       }
@@ -174,12 +198,14 @@ export default function HomePage() {
     loadRealTournaments();
   }, []);
 
-  // Rotate 60+ Indian Player Join/Signup Bubble smoothly every 4.5 seconds
   useEffect(() => {
     const interval = setInterval(() => {
       setBubbleVisible(false);
       setTimeout(() => {
-        setBubbleIndex((prev) => { let next = Math.floor(Math.random() * LIVE_ACTIVITY_FEED.length); return next === prev ? (prev + 1) % LIVE_ACTIVITY_FEED.length : next; });
+        setBubbleIndex((prev) => {
+          const next = Math.floor(Math.random() * LIVE_ACTIVITY_FEED.length);
+          return next === prev ? (prev + 1) % LIVE_ACTIVITY_FEED.length : next;
+        });
         setBubbleVisible(true);
       }, 450);
     }, 4500);
@@ -191,9 +217,9 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen bg-[#070709] text-white">
-      {/* LIVE CORNER SOCIAL-PROOF BUBBLE (60+ Indian Boys & Girls) */}
+      {/* LIVE CORNER SOCIAL-PROOF BUBBLE */}
       <div
-        className={`fixed bottom-4 left-3.5 z-50 max-w-[310px] transition-all duration-500 sm:bottom-6 sm:left-6 sm:max-w-sm ${
+        className={`fixed bottom-4 left-3.5 z-40 max-w-[310px] transition-all duration-500 sm:bottom-6 sm:left-6 sm:max-w-sm ${
           bubbleVisible
             ? 'translate-y-0 opacity-100 scale-100'
             : 'translate-y-4 opacity-0 scale-95 pointer-events-none'
@@ -223,16 +249,16 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* HERO SECTION WITH FULL FREE FIRE STAGE BACKGROUND */}
+      {/* HERO SECTION WITH BRIGHTER, CLEARER STAGE BACKGROUND */}
       <section
-        className="relative overflow-hidden border-b border-amber-400/20 bg-cover bg-center bg-no-repeat"
+        className="relative overflow-hidden border-b border-amber-400/25 bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: `linear-gradient(to right, rgba(7, 7, 9, 0.92) 30%, rgba(7, 7, 9, 0.68) 70%, rgba(7, 7, 9, 0.88) 100%), url('/ffws-bg.jpg')`,
+          backgroundImage: `linear-gradient(to right, rgba(7, 7, 9, 0.78) 25%, rgba(7, 7, 9, 0.45) 68%, rgba(7, 7, 9, 0.72) 100%), url('/ffws-bg.jpg')`,
         }}
       >
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-          {/* Top Mini Navbar */}
-          <div className="mb-10 flex items-center justify-between">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-14 lg:px-8">
+          {/* Top Mini Navbar with Direct INSTALL APP Button */}
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <img
                 src="/app-logo.png"
@@ -249,23 +275,33 @@ export default function HomePage() {
               </div>
             </div>
 
-            <button
-              onClick={() => navigate(currentUser ? '/tournaments' : '/auth')}
-              className="rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-black text-black shadow-[0_0_20px_rgba(250,204,21,0.4)] transition hover:bg-amber-300 active:scale-95 sm:px-5"
-            >
-              {currentUser ? 'ENTER ARENA ⚔️' : '⚡ LOGIN / SIGN UP'}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleInstallAppClick}
+                className="flex items-center gap-1.5 rounded-xl border border-emerald-400/60 bg-emerald-500/20 px-3.5 py-2.5 text-xs font-black text-emerald-300 backdrop-blur-md transition hover:bg-emerald-500/35 active:scale-95"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>INSTALL APP 📲</span>
+              </button>
+
+              <button
+                onClick={() => navigate(currentUser ? '/tournaments' : '/auth')}
+                className="rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-black text-black shadow-[0_0_20px_rgba(250,204,21,0.4)] transition hover:bg-amber-300 active:scale-95 sm:px-5"
+              >
+                {currentUser ? 'ENTER ARENA ⚔️' : '⚡ LOGIN / SIGN UP'}
+              </button>
+            </div>
           </div>
 
           <div className="grid items-center gap-8 lg:grid-cols-12">
             {/* Left Copy */}
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-1 text-[11px] font-black text-emerald-300 backdrop-blur-md">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3.5 py-1 text-[11px] font-black text-emerald-300 backdrop-blur-md">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
                 100% REAL CASH GUARANTEED • VERIFIED ESPORTS PLATFORM
               </div>
 
-              <h1 className="font-gaming mt-4 text-4xl leading-tight text-white sm:text-6xl">
+              <h1 className="font-gaming mt-4 text-4xl leading-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] sm:text-6xl">
                 PLAY! 💥
                 <br />
                 <span className="text-amber-400">COMPETE & WIN</span> ⚔️
@@ -273,13 +309,13 @@ export default function HomePage() {
                 100% DIRECT UPI CASH 💰
               </h1>
 
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-100 drop-shadow sm:text-base">
                 Sirf <strong className="text-amber-300">₹5 se ₹25</strong> ke pocket-friendly entry tiers mein verified Free Fire custom lobbies join karein! Match se{' '}
                 <strong className="text-white">15 minute pehle Auto Room ID & Password</strong> unlock hoga, aur match jeetne par seedha aapke{' '}
                 <strong className="text-emerald-400">UPI ID / QR Code</strong> par 100% instant cash payout milega!
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3.5">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => navigate(currentUser ? '/tournaments' : '/auth')}
                   className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 px-6 py-3.5 text-xs font-black text-black shadow-[0_0_25px_rgba(250,204,21,0.45)] transition hover:brightness-110 active:scale-95 sm:text-sm"
@@ -289,33 +325,34 @@ export default function HomePage() {
                 </button>
 
                 <button
-                  onClick={() => navigate('/tournaments')}
-                  className="rounded-xl border border-white/20 bg-black/50 px-5 py-3.5 text-xs font-bold text-white backdrop-blur-md transition hover:border-amber-400/60"
+                  onClick={handleInstallAppClick}
+                  className="flex items-center gap-2 rounded-xl border border-amber-400/60 bg-black/65 px-5 py-3.5 text-xs font-black text-amber-300 backdrop-blur-md transition hover:bg-amber-400/20 active:scale-95"
                 >
-                  VIEW LIVE LOBBIES ⚔️
+                  <Smartphone className="h-4 w-4" />
+                  DOWNLOAD APP ON PHONE
                 </button>
               </div>
 
               {/* Trust Badges */}
-              <div className="mt-8 grid grid-cols-3 gap-3 border-t border-white/15 pt-6 sm:max-w-lg">
+              <div className="mt-8 grid grid-cols-3 gap-3 border-t border-white/20 pt-6 sm:max-w-lg">
                 <div>
                   <p className="font-gaming text-xl text-amber-400 sm:text-2xl">₹5 – ₹25</p>
-                  <p className="text-[10px] font-bold text-slate-300">LOW ENTRY TIERS</p>
+                  <p className="text-[10px] font-bold text-slate-200">LOW ENTRY TIERS</p>
                 </div>
                 <div>
                   <p className="font-gaming text-xl text-emerald-400 sm:text-2xl">100% CASH</p>
-                  <p className="text-[10px] font-bold text-slate-300">DIRECT UPI PAYOUT</p>
+                  <p className="text-[10px] font-bold text-slate-200">DIRECT UPI PAYOUT</p>
                 </div>
                 <div>
                   <p className="font-gaming text-xl text-amber-300 sm:text-2xl">24/7 LIVE</p>
-                  <p className="text-[10px] font-bold text-slate-300">EXPERIENCED TEAM</p>
+                  <p className="text-[10px] font-bold text-slate-200">EXPERIENCED TEAM</p>
                 </div>
               </div>
             </div>
 
             {/* Right Featured Arena Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-amber-400/40 bg-[#0c0c10]/90 p-5 shadow-[0_0_40px_rgba(0,0,0,0.8)] backdrop-blur-md sm:p-6">
+              <div className="rounded-2xl border border-amber-400/45 bg-[#0c0c10]/85 p-5 shadow-[0_0_40px_rgba(0,0,0,0.75)] backdrop-blur-md sm:p-6">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/20 px-3 py-1 text-[10px] font-black text-red-400">
                     <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
@@ -324,30 +361,28 @@ export default function HomePage() {
                   <span className="text-[11px] font-bold text-amber-300">FREE FIRE • CUSTOM ROOMS</span>
                 </div>
 
-                <h3 className="font-gaming mt-3 text-xl text-white">
-                  5 THRILLING BATTLE MODES 🏆
-                </h3>
+                <h3 className="font-gaming mt-3 text-xl text-white">5 THRILLING BATTLE MODES 🏆</h3>
 
                 <div className="mt-4 space-y-2.5 text-xs">
-                  <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#14141a] p-3">
+                  <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#14141a]/90 p-3">
                     <span className="font-bold text-white">🛡️ Last Zone Survival</span>
                     <span className="rounded bg-amber-400/15 px-2 py-0.5 text-[10px] font-black text-amber-300">
                       ZERO KILL / HEAL
                     </span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#14141a] p-3">
+                  <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#14141a]/90 p-3">
                     <span className="font-bold text-white">🎯 Per Kill Mode</span>
                     <span className="rounded bg-emerald-400/15 px-2 py-0.5 text-[10px] font-black text-emerald-300">
                       KILL & EARN CASH
                     </span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#14141a] p-3">
+                  <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#14141a]/90 p-3">
                     <span className="font-bold text-white">🥊 Special Challenges</span>
                     <span className="rounded bg-amber-400/15 px-2 py-0.5 text-[10px] font-black text-amber-300">
                       FIST / AWM / ONETAP
                     </span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#14141a] p-3">
+                  <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#14141a]/90 p-3">
                     <span className="font-bold text-white">⚡ 6v6 Maha Tandav</span>
                     <span className="rounded bg-amber-400/15 px-2 py-0.5 text-[10px] font-black text-amber-300">
                       SQUAD SHOWDOWN
@@ -367,7 +402,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 100% CASH & TRUSTED ESPORTS EXPERIENCE PROOF BANNER */}
+      {/* 100% CASH & TRUSTED ESPORTS EXPERIENCE PROOF */}
       <section className="border-b border-white/10 bg-[#0b0b0f] py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 text-center">
@@ -531,7 +566,7 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* THIS WEEK TOP 5 WINNERS LEADERBOARD (Total Weekly Payout: ₹5,940+) */}
+      {/* THIS WEEK TOP 5 WINNERS LEADERBOARD */}
       <section className="border-t border-amber-400/20 bg-[#0a0a0e] py-12 pb-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -566,7 +601,6 @@ export default function HomePage() {
                   }`}
                 >
                   <div className="flex items-center gap-3 sm:gap-4">
-                    {/* Rank Number */}
                     <div
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-gaming text-base ${
                         winner.rank === 1
@@ -581,7 +615,6 @@ export default function HomePage() {
                       #{winner.rank}
                     </div>
 
-                    {/* Winner DP */}
                     <img
                       src={winner.avatar}
                       alt={winner.name}
@@ -590,7 +623,6 @@ export default function HomePage() {
                       }`}
                     />
 
-                    {/* Name, Badge & City */}
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-gaming text-base text-white sm:text-lg">
@@ -607,7 +639,6 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  {/* Weekly Cash Won */}
                   <div className="text-right shrink-0">
                     <p className="font-gaming text-xl text-emerald-400 sm:text-2xl">
                       {winner.amount}
@@ -622,6 +653,56 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* DIRECT APP INSTALL POP-UP MODAL (When browser prompt isn't auto-triggered) */}
+      {showInstallHelpModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+          <div className="relative w-full max-w-sm rounded-2xl border border-amber-400/50 bg-[#0d0d12] p-6 text-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <img src="/app-logo.png" alt="Logo" className="h-8 w-8 rounded-full" />
+                <h3 className="font-gaming text-lg text-amber-300">INSTALL BOOYAREWARDS APP</h3>
+              </div>
+              <button
+                onClick={() => setShowInstallHelpModal(false)}
+                className="rounded-lg p-1 text-slate-400 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3 text-xs text-slate-200">
+              <p className="font-bold text-emerald-400">
+                📲 Apne Phone par 10 Second mein Official App Install karein:
+              </p>
+              <div className="space-y-2 rounded-xl border border-white/10 bg-[#070709] p-3.5">
+                <p>
+                  <strong>1. Android (Chrome):</strong> Upar right kone mein{' '}
+                  <span className="rounded bg-white/10 px-1.5 py-0.5 font-bold text-amber-300">
+                    ⋮ (3 Dots)
+                  </span>{' '}
+                  dabayein →{' '}
+                  <strong className="text-emerald-400">"Install App" / "Add to Home Screen"</strong> par click karein!
+                </p>
+                <p className="pt-1">
+                  <strong>2. iPhone (Safari):</strong> Neeche{' '}
+                  <span className="rounded bg-white/10 px-1.5 py-0.5 font-bold text-amber-300">
+                    Share ⬆️
+                  </span>{' '}
+                  icon dabayein →{' '}
+                  <strong className="text-emerald-400">"Add to Home Screen"</strong> par click karein!
+                </p>
+              </div>
+              <button
+                onClick={() => setShowInstallHelpModal(false)}
+                className="w-full rounded-xl bg-amber-400 py-3 font-black text-black hover:bg-amber-300"
+              >
+                GOT IT! ✓
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
