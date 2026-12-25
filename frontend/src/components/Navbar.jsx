@@ -1,11 +1,9 @@
 import { useLocation, Link, NavLink } from 'react-router-dom';
 import {
   Trophy,
-  Wallet,
   User,
   Home,
   Crosshair,
-  Crown,
   MessageSquare,
 } from 'lucide-react';
 
@@ -31,16 +29,26 @@ export default function Navbar() {
     );
   };
 
-  // STRICT RULE: If user is on Landing page ('/'), NEVER show top/bottom app navbars!
-  const isLandingPage = location.pathname === '/';
-  if (isLandingPage) {
+  // Hide Navbar completely on Landing Page ('/') and Login/Sign Up Page ('/auth')
+  if (location.pathname === '/' || location.pathname === '/auth') {
     return null;
   }
+
+  // Calculate real total earnings from payoutHistory (0 for new users)
+  const totalEarnings = (() => {
+    if (!savedUser) return '₹0';
+    const history = savedUser.payoutHistory || [];
+    const sum = history.reduce((acc, item) => {
+      const num = parseInt(String(item.amount || '0').replace(/\D/g, ''), 10) || 0;
+      return acc + num;
+    }, 0);
+    return `₹${sum}`;
+  })();
 
   return (
     <>
       {/* Top Desktop App Bar */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#050814]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#070709]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-3.5 py-3 sm:px-6 lg:px-8">
           <Link to="/tournaments" className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/50 bg-amber-500/20 shadow-[0_0_15px_rgba(250,204,21,0.4)]">
@@ -89,14 +97,15 @@ export default function Navbar() {
             </NavLink>
           </nav>
 
-          {/* User Quick Info */}
+          {/* User Quick Info (Calculated Earnings instead of Wallet) */}
           <div className="flex items-center gap-2.5">
             <Link
               to="/dashboard"
               className="flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-bold text-amber-300"
+              title="Total Match Earnings"
             >
-              <Wallet className="h-3.5 w-3.5" />
-              <span>{savedUser ? savedUser.walletBalance || '₹0' : '₹0'}</span>
+              <Trophy className="h-3.5 w-3.5 text-amber-400" />
+              <span>{totalEarnings}</span>
             </Link>
 
             {savedUser ? (
@@ -125,7 +134,7 @@ export default function Navbar() {
       </header>
 
       {/* MOBILE APP FIXED BOTTOM NAV BAR */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/15 bg-[#050814]/98 py-1 backdrop-blur-xl md:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/15 bg-[#070709]/98 py-1 backdrop-blur-xl md:hidden">
         <div className="grid grid-cols-4">
           <NavLink
             to="/"

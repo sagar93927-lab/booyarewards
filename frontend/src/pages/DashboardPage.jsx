@@ -654,7 +654,7 @@ export default function DashboardPage() {
             {/* 4 PRO ESPORTS STATS CARDS */}
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl border border-emerald-500/25 bg-gradient-to-b from-emerald-500/10 to-[#070709] p-3.5">
-                <p className="text-[10px] font-bold text-slate-400">WINNINGS WALLET</p>
+                <p className="text-[10px] font-bold text-slate-400">TOTAL EARNINGS ??</p>
                 <p className="font-gaming mt-1 text-xl text-emerald-400">
                   {activeProfile.walletBalance || '₹0'}
                 </p>
