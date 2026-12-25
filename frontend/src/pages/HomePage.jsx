@@ -144,7 +144,7 @@ export default function HomePage() {
   const [loadingMatches, setLoadingMatches] = useState(true);
 
   // Live Social Proof Bubble State
-  const [bubbleIndex, setBubbleIndex] = useState(0);
+  const [bubbleIndex, setBubbleIndex] = useState(() => Math.floor(Math.random() * LIVE_ACTIVITY_FEED.length));
   const [bubbleVisible, setBubbleVisible] = useState(true);
 
   const currentUser = (() => {
@@ -179,7 +179,7 @@ export default function HomePage() {
     const interval = setInterval(() => {
       setBubbleVisible(false);
       setTimeout(() => {
-        setBubbleIndex((prev) => (prev + 1) % LIVE_ACTIVITY_FEED.length);
+        setBubbleIndex((prev) => { let next = Math.floor(Math.random() * LIVE_ACTIVITY_FEED.length); return next === prev ? (prev + 1) % LIVE_ACTIVITY_FEED.length : next; });
         setBubbleVisible(true);
       }, 450);
     }, 4500);
