@@ -214,3 +214,14 @@ body {
 
 body { font-family: 'Oxanium', sans-serif !important; }
 .font-gaming, .font-landing, h1, h2, h3 { font-family: 'Teko', sans-serif !important; letter-spacing: 0.06em !important; }
+.bg-arena-hud {
+  background-image: linear-gradient(
+      to bottom,
+      rgba(7, 7, 9, 0.85),
+      rgba(7, 7, 9, 0.93)
+    ),
+    url('/ffws-bg.jpg') !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-attachment: fixed !important;
+}
