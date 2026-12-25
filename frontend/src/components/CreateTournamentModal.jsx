@@ -293,8 +293,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             >
               CANCEL
             </button>
-            <div className="rounded-xl border border-white/10 bg-[#070709] p-3.5"><label className="mb-2 block text-[11px] font-bold text-amber-300">5. MAX PLAYERS / ROOM SLOTS LIMIT *</label><div className="flex flex-wrap gap-2">{[12, 24, 32, 48].map((n) => (<button key={n} type="button" onClick={() => setMaxSlots(n)} className={`rounded-lg px-3.5 py-2 text-xs font-black ${Number(maxSlots) === n ? "bg-amber-400 text-black" : "border border-white/15 bg-[#111115] text-slate-300"}`}>{n} Players</button>))}<input type="number" min="2" max="100" value={maxSlots} onChange={(e) => setMaxSlots(Number(e.target.value) || 48)} placeholder="Custom" className="w-24 rounded-lg border border-white/15 bg-[#111115] px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-400" /></div></div>
-<button
+            <button
               type="submit"
               className="flex-1 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 py-3.5 text-xs font-black text-black shadow-[0_0_25px_rgba(250,204,21,0.4)] active:scale-95"
             >
