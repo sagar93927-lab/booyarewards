@@ -94,7 +94,7 @@ const WEEKLY_TOP_WINNERS = [
     wins: 14,
     amount: '₹1,650',
     badge: '👑 WEEKLY CHAMPION',
-    avatar: 'https://dicebear.com',
+    avatar: '/winner1.jpg',
   },
   {
     rank: 2,
@@ -104,7 +104,7 @@ const WEEKLY_TOP_WINNERS = [
     wins: 11,
     amount: '₹1,320',
     badge: '🔥 HEADSHOT QUEEN',
-    avatar: 'https://dicebear.com',
+    avatar: '/winner2.jpg',
   },
   {
     rank: 3,
@@ -114,7 +114,7 @@ const WEEKLY_TOP_WINNERS = [
     wins: 9,
     amount: '₹1,140',
     badge: '🎯 AWM MASTER',
-    avatar: 'https://dicebear.com',
+    avatar: '/winner3.jpg',
   },
   {
     rank: 4,
@@ -124,7 +124,7 @@ const WEEKLY_TOP_WINNERS = [
     wins: 8,
     amount: '₹980',
     badge: '🛡️ SURVIVAL PRO',
-    avatar: 'https://dicebear.com',
+    avatar: '/winner4.jpg',
   },
   {
     rank: 5,
@@ -134,7 +134,7 @@ const WEEKLY_TOP_WINNERS = [
     wins: 7,
     amount: '₹850',
     badge: '⚡ CLUTCH GOD',
-    avatar: 'https://dicebear.com',
+    avatar: '/winner5.jpg',
   },
 ];
 
