@@ -73,7 +73,7 @@ class TournamentCreate(BaseModel):
     entryFee: str
     winningReward: str
     startsIn: str
-    matchTimestamp: int
+    matchTimestamp: Optional[int] = 0
     roomPassword: str
     thumbnail: Optional[str] = ""
     maxSlots: int

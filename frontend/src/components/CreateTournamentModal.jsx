@@ -106,7 +106,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
       entryFee: `₹${formData.entryFee}`,
       winningReward: rewardText,
       startsIn: `${formData.matchDate} at ${formData.matchTime}`,
-      matchTimestamp: new Date(`${formData.matchDate}T${formData.matchTime}`).getTime(),
+      matchTimestamp: Number(new Date(${formData.matchDate}T).getTime()) || 0,
       roomPassword: formData.roomPassword,
       thumbnail: formData.thumbnailPreview || '',
       maxSlots: Math.max(2, Number(formData.maxSlots) || 48),
