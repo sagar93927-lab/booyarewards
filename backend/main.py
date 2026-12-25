@@ -1,6 +1,7 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, EmailStr
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime
 import re
@@ -11,7 +12,7 @@ from database import (
     team_roles_collection,
 )
 
-app = FastAPI(title="BOOYAREWARDS API", version="2.5")
+app = FastAPI(title="BOOYAREWARDS API", version="2.6")
 
 app.add_middleware(
     CORSMiddleware,
@@ -21,12 +22,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Backend Error: {str(exc)}"},
+        headers={"Access-Control-Allow-Origin": "*"},
+    )
+
 class UserRegister(BaseModel):
     fullName: str
     username: str
-    email: EmailStr
+    email: str
     password: str
-    phone: str
+    phone: Optional[str] = ""
     ffUid: str
     ffName: str
     bgmiUid: Optional[str] = ""
@@ -98,7 +107,7 @@ class TeamMemberAssignReq(BaseModel):
 
 @app.get("/")
 def read_root():
-    return {"message": "BOOYAREWARDS Cloud Backend v2.5 is Live!"}
+    return {"message": "BOOYAREWARDS Cloud Backend v2.6 is Live!"}
 
 @app.post("/api/v1/auth/register")
 async def register_user(user: UserRegister):
@@ -195,8 +204,6 @@ async def update_profile(data: ProfileUpdate):
     updated_user.pop("password", None)
     return {"success": True, "user": updated_user}
 
-# --- EVENT SLIDER BANNERS APIs ---
-
 @app.get("/api/v1/events")
 async def get_events():
     cursor = events_collection.find({}).sort("id", -1)
@@ -217,8 +224,6 @@ async def create_event(ev: EventCreateReq):
 async def delete_event(ev_id: int):
     await events_collection.delete_one({"id": ev_id})
     return {"success": True}
-
-# --- TEAM ROLE & PERMISSION MANAGEMENT APIs ---
 
 @app.get("/api/v1/team")
 async def get_team_members():
@@ -263,8 +268,6 @@ async def remove_team_member(username: str):
         "username": {"$regex": f"^{re.escape(clean_u)}$", "$options": "i"}
     })
     return {"success": True}
-
-# --- TOURNAMENTS & JOINED PLAYERS APIs ---
 
 @app.get("/api/v1/tournaments")
 async def get_tournaments():
@@ -349,8 +352,6 @@ async def end_tournament(t_id: int):
         {"$set": {"status": "ENDED"}}
     )
     return {"success": True}
-
-# --- ADMIN / TEAM PLAYER SEARCH & PAYOUT APIs ---
 
 @app.get("/api/v1/users/search")
 async def search_players(q: str = ""):

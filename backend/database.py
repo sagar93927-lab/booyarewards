@@ -1,5 +1,4 @@
 import os
-import certifi
 from motor.motor_asyncio import AsyncIOMotorClient
 
 MONGO_URL = os.getenv(
@@ -7,7 +6,12 @@ MONGO_URL = os.getenv(
     "mongodb+srv://sagar93927_db_user:Sagar%4093927@cluster0.nld0g4u.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
 )
 
-client = AsyncIOMotorClient(MONGO_URL, tlsCAFile=certifi.where())
+client = AsyncIOMotorClient(
+    MONGO_URL,
+    tls=True,
+    tlsAllowInvalidCertificates=True,
+    serverSelectionTimeoutMS=15000
+)
 db = client["booyarewards_db"]
 
 users_collection = db["users"]
