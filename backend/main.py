@@ -12,7 +12,7 @@ from database import (
     team_roles_collection,
 )
 
-app = FastAPI(title="BOOYAREWARDS API", version="2.6")
+app = FastAPI(title="BOOYAREWARDS API", version="2.8")
 
 app.add_middleware(
     CORSMiddleware,
@@ -107,7 +107,7 @@ class TeamMemberAssignReq(BaseModel):
 
 @app.get("/")
 def read_root():
-    return {"message": "BOOYAREWARDS Cloud Backend v2.6 is Live!"}
+    return {"message": "BOOYAREWARDS Cloud Backend v2.8 is Live!"}
 
 @app.post("/api/v1/auth/register")
 async def register_user(user: UserRegister):
@@ -353,22 +353,27 @@ async def end_tournament(t_id: int):
     )
     return {"success": True}
 
+@app.get("/api/v1/users/count")
+async def get_total_users_count():
+    total = await users_collection.count_documents({})
+    return {"totalUsers": total}
+
 @app.get("/api/v1/users/search")
 async def search_players(q: str = ""):
     raw_q = q.strip().lstrip("@").strip()
     if not raw_q:
-        cursor = users_collection.find({}).limit(25)
-    else:
-        safe_q = re.escape(raw_q)
-        cursor = users_collection.find({
-            "$or": [
-                {"username": {"$regex": safe_q, "$options": "i"}},
-                {"fullName": {"$regex": safe_q, "$options": "i"}},
-                {"ffUid": {"$regex": safe_q, "$options": "i"}},
-                {"ffName": {"$regex": safe_q, "$options": "i"}},
-                {"email": {"$regex": safe_q, "$options": "i"}},
-            ]
-        }).limit(25)
+        return {"users": []}
+
+    safe_q = re.escape(raw_q)
+    cursor = users_collection.find({
+        "$or": [
+            {"username": {"$regex": safe_q, "$options": "i"}},
+            {"fullName": {"$regex": safe_q, "$options": "i"}},
+            {"ffUid": {"$regex": safe_q, "$options": "i"}},
+            {"ffName": {"$regex": safe_q, "$options": "i"}},
+            {"email": {"$regex": safe_q, "$options": "i"}},
+        ]
+    }).limit(15)
 
     results = []
     async for u in cursor:

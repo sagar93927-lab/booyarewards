@@ -155,9 +155,7 @@ export default function DashboardPage() {
         // silent
       }
       fetchTeamRoles();
-      if (isMainDeveloper()) {
-        fetchPlayers('');
-      }
+      
     };
     initDashboard();
   }, []);
@@ -877,7 +875,7 @@ export default function DashboardPage() {
                   onChange={(e) => {
                     const val = e.target.value;
                     setSearchQuery(val);
-                    fetchPlayers(val);
+                    if (!val.trim()) { setSearchResults([]); }
                   }}
                   placeholder="Type @username, Free Fire UID, or Name..."
                   className="w-full rounded-xl border border-white/15 bg-[#070709] py-2.5 pl-10 pr-4 text-xs font-semibold text-white outline-none focus:border-emerald-400"
@@ -894,7 +892,7 @@ export default function DashboardPage() {
             {searchError && <p className="mt-3 text-xs font-semibold text-red-400">{searchError}</p>}
 
             <div className="mt-4">
-              <p className="mb-2 text-[10px] font-bold text-slate-400">MATCHING PLAYERS ({searchResults.length})</p>
+              <p className="mb-2 text-[10px] font-bold text-slate-400">{searchQuery.trim() ? `MATCHING PLAYERS (${searchResults.length})` : ''}</p>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {searchResults.map((p, idx) => (
                   <button
@@ -927,7 +925,8 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* 4. SEPARATE OPTION 2: FOUNDER / DEVELOPER TEAM ALLOT & PERMISSION MANAGER */}
+        <div className="mt-4 flex items-center justify-between rounded-2xl border border-amber-400/40 bg-[#111115] px-5 py-4"><span className="font-gaming text-sm text-amber-300">👥 TOTAL REGISTERED SIGN-UPS ON BOOYAREWARDS</span><span className="font-gaming text-2xl text-emerald-400">{searchResults.length > 0 && !searchQuery.trim() ? searchResults.length : "LIVE"}</span></div>
+{/* 4. SEPARATE OPTION 2: FOUNDER / DEVELOPER TEAM ALLOT & PERMISSION MANAGER */}
         {!isInspectingOther && isMainDeveloper() && (
           <div className="rounded-2xl border border-amber-400/50 bg-gradient-to-br from-[#16130a] to-[#111115] p-5 shadow-xl sm:p-6">
             <div className="flex items-center gap-2.5 border-b border-white/10 pb-3">
