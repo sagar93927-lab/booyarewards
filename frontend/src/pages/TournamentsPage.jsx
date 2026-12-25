@@ -479,7 +479,7 @@ export default function TournamentsPage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredMatches.map((t) => {
                 const joinedList = t.joinedPlayers || [];
-                const isJoined = currentUser ? joinedList.some((p) => p.username === currentUser.username) : false;
+                const isJoined = currentUser ? joinedList.some((p) => p.username === currentUser.username) : false; const isFull = joinedList.length >= (t.maxSlots || 48);
                 const unlockInfo = getRoomUnlockStatus(t.matchTimestamp);
                 const isEnded = (t.status || 'ACTIVE') === 'ENDED';
                 const displayPrize = String(t.winningReward || '').includes('Pool (UPI Payout)')
@@ -608,14 +608,14 @@ export default function TournamentsPage() {
                       {!isEnded ? (
                         <button
                           onClick={() => handleTriggerJoin(t)}
-                          disabled={isJoined}
+                          disabled={isJoined || isFull}
                           className={`w-full rounded-xl py-2.5 text-xs font-black transition ${
                             isJoined
                               ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
                               : 'bg-gradient-to-r from-amber-400 to-yellow-500 text-black'
                           }`}
                         >
-                          {isJoined ? 'SLOT CONFIRMED ✓' : `JOIN ARENA (${t.entryFee}) ⚔️`}
+                          {isJoined ? 'SLOT CONFIRMED ✓' : isFull ? '🔒 ROOM FULL' : `JOIN ARENA (${t.entryFee}) ⚔️`}
                         </button>
                       ) : (
                         <div className="rounded-xl border border-white/10 bg-[#070709] py-2 text-center text-[11px] font-bold text-slate-400">

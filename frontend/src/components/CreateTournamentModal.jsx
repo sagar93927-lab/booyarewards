@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   CheckCircle2,
   Sparkles,
+  Users,
   X,
 } from 'lucide-react';
 
@@ -26,6 +27,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
     matchTime: '20:00',
     roomPassword: '',
     thumbnailPreview: '',
+    maxSlots: 48,
   });
 
   const [errorMsg, setErrorMsg] = useState('');
@@ -98,14 +100,14 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
       matchTimestamp: new Date(`${formData.matchDate}T${formData.matchTime}`).getTime(),
       roomPassword: formData.roomPassword,
       thumbnail: formData.thumbnailPreview || '',
-      maxSlots: formData.category === 'maha_tandav' ? 12 : 48,
+      maxSlots: Math.max(2, Number(formData.maxSlots) || 48),
       joinedPlayers: [],
       status: 'ACTIVE',
       createdAt: new Date().toISOString(),
     };
 
     try {
-      const apiBase = 'https://booyarewards-api.onrender.com' + '.onrender.com';
+      const apiBase = 'https://onrender.com';
       const res = await fetch(`${apiBase}/api/v1/tournaments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -118,7 +120,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
       setTimeout(() => {
         if (onCreated) onCreated(savedT);
         onClose();
-      }, 1000);
+      }, 900);
     } catch {
       setErrorMsg('Backend server se connect nahi ho pa raha! 20 second baad dobara try karein.');
     }
@@ -132,7 +134,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             <Sparkles className="h-5 w-5 text-amber-400" />
             <div>
               <h2 className="font-landing text-lg font-black sm:text-xl">TOURNAMENT CREATOR STUDIO</h2>
-              <p className="text-[11px] text-slate-400">Set Entry Fee (₹5 - ₹25) & Auto 15-min Password</p>
+              <p className="text-[11px] text-slate-400">Set Entry Fee (₹5 - ₹25), Max Slots & Auto 15-min Password</p>
             </div>
           </div>
           <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:text-white">
@@ -163,7 +165,13 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
                 <button
                   type="button"
                   key={cat.id}
-                  onClick={() => setFormData({ ...formData, category: cat.id })}
+                  onClick={() =>
+                    setFormData({
+                      ...formData,
+                      category: cat.id,
+                      maxSlots: cat.id === 'maha_tandav' ? 12 : formData.maxSlots,
+                    })
+                  }
                   className={`rounded-xl border p-3 text-left text-xs font-bold transition ${
                     formData.category === cat.id
                       ? 'border-amber-400 bg-amber-500/20 text-white shadow'
@@ -282,6 +290,42 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
               placeholder="Room Password (e.g. 7788)"
               className="w-full rounded-xl border border-white/15 bg-[#0B0D17] px-4 py-2.5 text-sm font-bold text-amber-300 outline-none"
             />
+          </div>
+
+          {/* 5. Max Players / Room Slots Limit */}
+          <div className="space-y-3 rounded-xl border border-emerald-500/30 bg-[#060913] p-4">
+            <label className="flex items-center gap-1.5 text-[11px] font-bold tracking-widest text-emerald-300">
+              <Users className="h-3.5 w-3.5" />
+              5. MAX PLAYERS / ROOM SLOTS LIMIT *
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              {[12, 24, 32, 48].map((slotCount) => (
+                <button
+                  type="button"
+                  key={slotCount}
+                  onClick={() => setFormData({ ...formData, maxSlots: slotCount })}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-black transition ${
+                    Number(formData.maxSlots) === slotCount
+                      ? 'border border-emerald-400 bg-emerald-400 text-black shadow'
+                      : 'border border-white/10 bg-[#0B0D17] text-slate-300 hover:border-white/25'
+                  }`}
+                >
+                  {slotCount} Players
+                </button>
+              ))}
+              <input
+                type="number"
+                min="2"
+                max="100"
+                value={formData.maxSlots}
+                onChange={(e) => setFormData({ ...formData, maxSlots: Number(e.target.value) || 48 })}
+                placeholder="Custom"
+                className="w-24 rounded-xl border border-white/15 bg-[#0B0D17] px-3 py-2 text-xs font-bold text-white outline-none focus:border-emerald-400"
+              />
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Jaise hi <strong>{formData.maxSlots} players</strong> join honge, room automatically lock (<strong>ROOM FULL</strong>) ho jayega!
+            </p>
           </div>
 
           {/* Submit */}
