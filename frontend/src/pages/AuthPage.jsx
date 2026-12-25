@@ -15,7 +15,7 @@ import {
   Wallet,
 } from 'lucide-react';
 
-const API_BASE = 'https://booyarewards-api.onrender.com' + '.onrender.com';
+const API_BASE = 'https://booyarewards-api.onrender.com';
 
 export default function AuthPage() {
   const navigate = useNavigate();
