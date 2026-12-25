@@ -16,7 +16,7 @@ import {
   Zap,
 } from 'lucide-react';
 
-const API_BASE = 'https://booyarewards-api' + '.onrender.com';
+const API_BASE = 'https://booyarewards-api.onrender.com' + '.onrender.com';
 
 // 65+ Authentic Indian Boys & Girls Names + Cities for Live Activity Bubble
 const LIVE_ACTIVITY_FEED = [

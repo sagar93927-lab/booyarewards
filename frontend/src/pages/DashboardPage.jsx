@@ -21,7 +21,7 @@ import {
   Wallet,
 } from 'lucide-react';
 
-const API_BASE = 'https://booyarewards-api' + '.onrender.com';
+const API_BASE = 'https://booyarewards-api.onrender.com' + '.onrender.com';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
