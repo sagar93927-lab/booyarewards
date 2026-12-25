@@ -272,12 +272,12 @@ async def remove_team_member(username: str):
 @app.get("/api/v1/tournaments")
 async def get_tournaments():
     try:
-        cursor = tournaments_collection.find({}).sort("id", -1)
+        cursor = tournaments_collection.find({})
         items = []
         async for doc in cursor:
             doc.pop("_id", None)
             items.append(doc)
-        return {"tournaments": items}
+        items.sort(key=lambda x: x.get("id", 0), reverse=True); return {"tournaments": items}
     except Exception:
         return {"tournaments": []}
 

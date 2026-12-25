@@ -40,7 +40,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
     if (!file) return;
     const reader = new FileReader();
     reader.onloadend = () => {
-      setFormData((prev) => ({ ...prev, thumbnailPreview: reader.result }));
+      const img = new Image(); img.onload = () => { const canvas = document.createElement("canvas"); const maxW = 800; const scale = Math.min(1, maxW / img.width); canvas.width = img.width * scale; canvas.height = img.height * scale; canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height); setFormData((prev) => ({ ...prev, thumbnailPreview: canvas.toDataURL("image/jpeg", 0.75) })); }; img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };
