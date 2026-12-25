@@ -114,7 +114,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
         body: JSON.stringify(newTournament),
       });
       const data = await res.json();
-      const savedT = res.ok && data.tournament ? data.tournament : newTournament;
+      if (!res.ok) { setErrorMsg(data.detail ? JSON.stringify(data.detail) : 'Failed to save in Cloud MongoDB'); return; } const savedT = data.tournament || newTournament;
 
       setSuccessMsg('Tournament Created in Cloud MongoDB! Live in Arena.');
       setTimeout(() => {
