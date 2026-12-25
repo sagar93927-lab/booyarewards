@@ -154,7 +154,7 @@ export default function DashboardPage() {
       } catch {
         // silent
       }
-      fetchTeamRoles(); fetch(${API_BASE}/api/v1/users/count).then(r => r.json()).then(d => { if (typeof d.totalUsers === 'number') setTotalSignups(d.totalUsers); }).catch(() => {});
+      fetchTeamRoles(); fetch(API_BASE + "/api/v1/users/count").then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
       if (isMainDeveloper()) {
         fetchPlayers('');
       }
@@ -191,7 +191,7 @@ export default function DashboardPage() {
         canManageEvents: false,
         canManageCommunity: false,
       });
-      fetchTeamRoles(); fetch(${API_BASE}/api/v1/users/count).then(r => r.json()).then(d => { if (typeof d.totalUsers === 'number') setTotalSignups(d.totalUsers); }).catch(() => {});
+      fetchTeamRoles(); fetch(API_BASE + "/api/v1/users/count").then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
     } catch {
       setTeamErr('Backend server se connect nahi ho pa raha.');
     }
@@ -205,7 +205,7 @@ export default function DashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedPayload),
       });
-      if (res.ok) fetchTeamRoles(); fetch(${API_BASE}/api/v1/users/count).then(r => r.json()).then(d => { if (typeof d.totalUsers === 'number') setTotalSignups(d.totalUsers); }).catch(() => {});
+      if (res.ok) fetchTeamRoles(); fetch(API_BASE + "/api/v1/users/count").then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
     } catch {
       // silent
     }
@@ -218,7 +218,7 @@ export default function DashboardPage() {
       });
       if (res.ok) {
         setTeamMsg(`@${targetUsername} ko BOOYA Team se unallot (remove) kar diya gaya.`);
-        fetchTeamRoles(); fetch(${API_BASE}/api/v1/users/count).then(r => r.json()).then(d => { if (typeof d.totalUsers === 'number') setTotalSignups(d.totalUsers); }).catch(() => {});
+        fetchTeamRoles(); fetch(API_BASE + "/api/v1/users/count").then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
       }
     } catch {
       // silent
