@@ -126,10 +126,10 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-      <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-cyan-500/40 bg-[#0B0D17] p-6 text-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-cyan-500/20 pb-4">
+      <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-amber-500/40 bg-[#0B0D17] p-6 text-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-amber-500/20 pb-4">
           <div className="flex items-center gap-2.5">
-            <Sparkles className="h-5 w-5 text-cyan-400" />
+            <Sparkles className="h-5 w-5 text-amber-400" />
             <div>
               <h2 className="font-landing text-lg font-black sm:text-xl">TOURNAMENT CREATOR STUDIO</h2>
               <p className="text-[11px] text-slate-400">Set Entry Fee (₹5 - ₹25) & Auto 15-min Password</p>
@@ -154,8 +154,8 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
           )}
 
           {/* 1. Category */}
-          <div className="space-y-2.5 rounded-xl border border-cyan-500/30 bg-[#070A14] p-4">
-            <label className="text-[11px] font-bold tracking-widest text-cyan-300">
+          <div className="space-y-2.5 rounded-xl border border-amber-500/30 bg-[#070A14] p-4">
+            <label className="text-[11px] font-bold tracking-widest text-amber-300">
               1. SELECT FORMAT / CATEGORY *
             </label>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -166,8 +166,8 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
                   onClick={() => setFormData({ ...formData, category: cat.id })}
                   className={`rounded-xl border p-3 text-left text-xs font-bold transition ${
                     formData.category === cat.id
-                      ? 'border-cyan-400 bg-cyan-500/20 text-white shadow'
-                      : 'border-white/10 bg-[#0c101d] text-slate-400 hover:text-white'
+                      ? 'border-amber-400 bg-amber-500/20 text-white shadow'
+                      : 'border-white/10 bg-[#111115] text-slate-400 hover:text-white'
                   }`}
                 >
                   {cat.label}
@@ -194,7 +194,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
 
           {/* 2. Title & Thumbnail */}
           <div className="space-y-3 rounded-xl border border-white/10 bg-[#060913] p-4">
-            <label className="text-[11px] font-bold tracking-widest text-cyan-400">
+            <label className="text-[11px] font-bold tracking-widest text-amber-400">
               2. TITLE & POSTER BANNER
             </label>
             <input
@@ -202,11 +202,11 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               placeholder="e.g., LAST ZONE SURVIVAL BERMUDA 🔥"
-              className="w-full rounded-xl border border-white/15 bg-[#0B0D17] px-4 py-2.5 text-xs font-semibold text-white outline-none focus:border-cyan-400"
+              className="w-full rounded-xl border border-white/15 bg-[#0B0D17] px-4 py-2.5 text-xs font-semibold text-white outline-none focus:border-amber-400"
             />
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-cyan-500/30 bg-[#0B0D17] p-3 transition hover:border-cyan-400">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-amber-500/30 bg-[#0B0D17] p-3 transition hover:border-amber-400">
               {formData.thumbnailPreview ? (
-                <p className="text-xs font-bold text-cyan-300">Poster Selected ✓</p>
+                <p className="text-xs font-bold text-amber-300">Poster Selected ✓</p>
               ) : (
                 <p className="text-xs font-bold text-slate-300">Upload Tournament Poster (Recommended)</p>
               )}
@@ -245,7 +245,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
 
             {(formData.category === 'per_kill' || formData.category === 'hybrid') && (
               <div>
-                <label className="mb-1 block text-xs font-bold text-cyan-300">Per Kill Payout (₹):</label>
+                <label className="mb-1 block text-xs font-bold text-amber-300">Per Kill Payout (₹):</label>
                 <input
                   type="number"
                   value={formData.perKillAmount}
@@ -257,8 +257,8 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
           </div>
 
           {/* 4. Schedule & Room Password */}
-          <div className="space-y-3 rounded-xl border border-cyan-500/30 bg-[#060913] p-4">
-            <label className="text-[11px] font-bold tracking-widest text-cyan-400">
+          <div className="space-y-3 rounded-xl border border-amber-500/30 bg-[#060913] p-4">
+            <label className="text-[11px] font-bold tracking-widest text-amber-400">
               4. SCHEDULE & 15-MIN ROOM PASSWORD *
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -295,7 +295,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             </button>
             <button
               type="submit"
-              className="flex-1 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 py-3.5 text-xs font-black text-black shadow-[0_0_25px_rgba(0,240,255,0.4)] active:scale-95"
+              className="flex-1 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 py-3.5 text-xs font-black text-black shadow-[0_0_25px_rgba(250,204,21,0.4)] active:scale-95"
             >
               PUBLISH TOURNAMENT LIVE 🚀
             </button>

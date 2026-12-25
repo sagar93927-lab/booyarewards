@@ -44,7 +44,7 @@ export default function LeaderboardsPage() {
     <div className="bg-arena-hud min-h-screen pb-24 pt-4 text-white sm:py-8">
       <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="rounded-2xl border border-white/10 bg-[#0c101d] p-4 shadow-lg sm:p-6 text-center">
+        <div className="rounded-2xl border border-white/10 bg-[#111115] p-4 shadow-lg sm:p-6 text-center">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-3.5 py-1 text-[11px] font-black text-amber-300">
             <Crown className="h-4 w-4" />
             HALL OF FAME 👑
@@ -62,7 +62,7 @@ export default function LeaderboardsPage() {
               className={`rounded-xl px-4 py-2 text-xs font-black transition active:scale-95 ${
                 activeTab === 'earnings'
                   ? 'bg-amber-400 text-black shadow-[0_0_15px_rgba(255,209,102,0.4)]'
-                  : 'border border-white/10 bg-[#060812] text-slate-300'
+                  : 'border border-white/10 bg-[#070709] text-slate-300'
               }`}
             >
               💰 TOP EARNERS (UPI)
@@ -71,8 +71,8 @@ export default function LeaderboardsPage() {
               onClick={() => setActiveTab('kills')}
               className={`rounded-xl px-4 py-2 text-xs font-black transition active:scale-95 ${
                 activeTab === 'kills'
-                  ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(0,240,255,0.4)]'
-                  : 'border border-white/10 bg-[#060812] text-slate-300'
+                  ? 'bg-amber-400 text-black shadow-[0_0_15px_rgba(250,204,21,0.4)]'
+                  : 'border border-white/10 bg-[#070709] text-slate-300'
               }`}
             >
               🎯 MOST KILLS (FRAGGERS)
@@ -92,7 +92,7 @@ export default function LeaderboardsPage() {
             </span>
             <h3 className="font-gaming mt-2 text-xl text-white">{topThree[1]?.name}</h3>
             <p className="text-[11px] text-slate-400">UID: {topThree[1]?.uid}</p>
-            <div className="mt-3 rounded-xl bg-[#060812] p-2.5">
+            <div className="mt-3 rounded-xl bg-[#070709] p-2.5">
               <p className="text-[10px] text-slate-400">TOTAL CASH WON</p>
               <p className="font-gaming text-lg text-slate-200">{topThree[1]?.earnings}</p>
             </div>
@@ -108,7 +108,7 @@ export default function LeaderboardsPage() {
             </span>
             <h3 className="font-gaming mt-2 text-2xl text-white">{topThree[0]?.name}</h3>
             <p className="text-[11px] text-slate-400">UID: {topThree[0]?.uid}</p>
-            <div className="mt-3 rounded-xl border border-amber-400/30 bg-[#060812] p-3">
+            <div className="mt-3 rounded-xl border border-amber-400/30 bg-[#070709] p-3">
               <p className="text-[10px] text-amber-300">TOTAL CASH WON</p>
               <p className="font-gaming text-2xl text-amber-400">{topThree[0]?.earnings}</p>
             </div>
@@ -124,7 +124,7 @@ export default function LeaderboardsPage() {
             </span>
             <h3 className="font-gaming mt-2 text-xl text-white">{topThree[2]?.name}</h3>
             <p className="text-[11px] text-slate-400">UID: {topThree[2]?.uid}</p>
-            <div className="mt-3 rounded-xl bg-[#060812] p-2.5">
+            <div className="mt-3 rounded-xl bg-[#070709] p-2.5">
               <p className="text-[10px] text-slate-400">TOTAL CASH WON</p>
               <p className="font-gaming text-lg text-amber-500">{topThree[2]?.earnings}</p>
             </div>
@@ -132,7 +132,7 @@ export default function LeaderboardsPage() {
         </div>
 
         {/* RANKINGS TABLE (20+ REAL PLAYERS) */}
-        <div className="mt-8 rounded-2xl border border-white/10 bg-[#0c101d] p-4 sm:p-6 shadow-lg">
+        <div className="mt-8 rounded-2xl border border-white/10 bg-[#111115] p-4 sm:p-6 shadow-lg">
           <div className="flex flex-col justify-between gap-3 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
             <h2 className="font-gaming text-lg text-white">TOP RANKED PLAYERS (TOP 20)</h2>
 
@@ -143,7 +143,7 @@ export default function LeaderboardsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by IGN or UID..."
-                className="w-full rounded-xl border border-white/10 bg-[#060812] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-400"
+                className="w-full rounded-xl border border-white/10 bg-[#070709] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 outline-none focus:border-amber-400"
               />
             </div>
           </div>

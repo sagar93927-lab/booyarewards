@@ -81,15 +81,15 @@ export default function HomePage() {
   return (
     <div className="bg-[#050814] text-white">
       {/* NAVBAR */}
-      <header className="sticky top-0 z-50 border-b border-cyan-500/25 bg-[#050814]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-amber-500/25 bg-[#050814]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/50 bg-gradient-to-br from-cyan-500/25 to-amber-500/15 shadow-[0_0_20px_rgba(0,240,255,0.4)]">
-              <Trophy className="h-5 w-5 text-cyan-400" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/50 bg-gradient-to-br from-amber-500/25 to-amber-500/15 shadow-[0_0_20px_rgba(250,204,21,0.4)]">
+              <Trophy className="h-5 w-5 text-amber-400" />
             </div>
             <div>
               <div className="font-gaming text-2xl tracking-wider text-white">
-                BOOYA<span className="text-cyan-400">REWARDS</span> 🔥
+                BOOYA<span className="text-amber-400">REWARDS</span> 🔥
               </div>
               <p className="text-[9px] font-bold tracking-[0.24em] text-amber-300">
                 OFFICIAL ESPORTS ARENA ⚔️
@@ -100,7 +100,7 @@ export default function HomePage() {
           <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               onClick={() => openGuide('page1')}
-              className="hidden items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2 text-xs font-bold text-cyan-300 transition hover:bg-cyan-500/20 sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-300 transition hover:bg-amber-500/20 sm:inline-flex"
             >
               <FileText className="h-4 w-4" />
               📜 GUIDE & PDF
@@ -116,11 +116,11 @@ export default function HomePage() {
       </header>
 
       {/* DYNAMIC FREE FIRE HERO SECTION WITH WALLPAPER */}
-      <section className="bg-ff-hero relative border-b border-cyan-500/20 px-4 pb-20 pt-14 sm:px-6 lg:px-8 lg:pt-24">
+      <section className="bg-ff-hero relative border-b border-amber-500/20 px-4 pb-20 pt-14 sm:px-6 lg:px-8 lg:pt-24">
         <div className="mx-auto max-w-7xl">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-400/50 bg-cyan-500/20 px-4 py-1.5 text-xs font-black tracking-[0.18em] text-cyan-300 shadow-[0_0_20px_rgba(0,240,255,0.3)]">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-amber-500/20 px-4 py-1.5 text-xs font-black tracking-[0.18em] text-amber-300 shadow-[0_0_20px_rgba(250,204,21,0.3)]">
                 <Flame className="h-4 w-4 text-orange-400 animate-pulse" />
                 INDIA&apos;S #1 DAILY TOURNAMENT ARENA 🔥
               </div>
@@ -130,7 +130,7 @@ export default function HomePage() {
                 <span className="font-anime block text-6xl text-amber-300 drop-shadow-[0_0_35px_rgba(255,209,102,0.6)] sm:text-8xl">
                   PLAY! 💥
                 </span>
-                <span className="font-gaming mt-1 block text-5xl font-black text-cyan-400 drop-shadow-[0_0_30px_rgba(0,240,255,0.5)] sm:text-7xl">
+                <span className="font-gaming mt-1 block text-5xl font-black text-amber-400 drop-shadow-[0_0_30px_rgba(250,204,21,0.5)] sm:text-7xl">
                   COMPETE & WIN ⚔️
                 </span>
                 <span className="font-gaming mt-1 block text-4xl font-black text-white sm:text-6xl">
@@ -139,7 +139,7 @@ export default function HomePage() {
               </h1>
 
               <p className="mt-6 max-w-xl text-sm font-medium leading-relaxed text-slate-200 sm:text-base drop-shadow">
-                Drop into verified <span className="font-bold text-cyan-300">Free Fire</span> &{' '}
+                Drop into verified <span className="font-bold text-amber-300">Free Fire</span> &{' '}
                 <span className="font-bold text-amber-300">BGMI</span> custom lobbies! 🎯 15-minute
                 auto password unlock, zero fraud, aur har tournament ke baad shopping-style public
                 payout receipt! 🏆
@@ -148,7 +148,7 @@ export default function HomePage() {
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
                   to="/auth"
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 via-cyan-300 to-blue-500 px-7 py-4 text-xs font-black tracking-[0.16em] text-black shadow-[0_0_35px_rgba(0,240,255,0.5)] transition hover:scale-105 hover:brightness-110"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 px-7 py-4 text-xs font-black tracking-[0.16em] text-black shadow-[0_0_35px_rgba(250,204,21,0.5)] transition hover:scale-105 hover:brightness-110"
                 >
                   🚀 ENTER ARENA NOW
                   <ArrowRight className="h-4 w-4" />
@@ -156,16 +156,16 @@ export default function HomePage() {
 
                 <button
                   onClick={() => openGuide('page1')}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-black/40 px-6 py-4 text-xs font-bold tracking-[0.14em] text-white backdrop-blur-md transition hover:border-cyan-400/60 hover:bg-black/60"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-black/40 px-6 py-4 text-xs font-bold tracking-[0.14em] text-white backdrop-blur-md transition hover:border-amber-400/60 hover:bg-black/60"
                 >
                   📖 HOW IT WORKS
-                  <ChevronRight className="h-4 w-4 text-cyan-400" />
+                  <ChevronRight className="h-4 w-4 text-amber-400" />
                 </button>
               </div>
 
               <div className="mt-10 grid max-w-lg grid-cols-3 gap-4 rounded-2xl border border-white/10 bg-black/50 p-4 backdrop-blur-md">
                 <div>
-                  <p className="font-gaming text-2xl text-cyan-300 sm:text-3xl">48K+ 👥</p>
+                  <p className="font-gaming text-2xl text-amber-300 sm:text-3xl">48K+ 👥</p>
                   <p className="text-[10px] font-bold text-slate-300">PLAYERS JOINED</p>
                 </div>
                 <div>
@@ -181,7 +181,7 @@ export default function HomePage() {
 
             {/* Right Side Featured Match Card */}
             <div className="lg:col-span-5">
-              <div className="clip-esports bg-gradient-to-br from-cyan-400/80 via-amber-400/60 to-orange-500/80 p-[2px] shadow-[0_0_60px_rgba(0,240,255,0.35)]">
+              <div className="clip-esports bg-gradient-to-br from-amber-400/80 via-amber-400/60 to-orange-500/80 p-[2px] shadow-[0_0_60px_rgba(250,204,21,0.35)]">
                 <div className="clip-esports relative overflow-hidden bg-gradient-to-br from-[#0c1224] via-[#070b16] to-[#04060c] p-6 sm:p-7">
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/20 px-3 py-1 text-[11px] font-black text-red-300">
@@ -194,11 +194,11 @@ export default function HomePage() {
                   </div>
 
                   <div className="mt-5 flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-400/40 bg-cyan-500/15">
-                      <Trophy className="h-6 w-6 text-cyan-300" />
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/15">
+                      <Trophy className="h-6 w-6 text-amber-300" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold text-cyan-400 tracking-wider">FEATURED LOBBY</p>
+                      <p className="text-[10px] font-bold text-amber-400 tracking-wider">FEATURED LOBBY</p>
                       <h2 className="font-gaming text-xl text-white sm:text-2xl">
                         BERMUDA SURVIVAL CLASH ⚡
                       </h2>
@@ -216,7 +216,7 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="text-slate-400">Auto Password</p>
-                      <p className="font-bold text-cyan-300">In 15 Min 🔐</p>
+                      <p className="font-bold text-amber-300">In 15 Min 🔐</p>
                     </div>
                     <div>
                       <p className="text-slate-400">Winning Pool</p>
@@ -233,7 +233,7 @@ export default function HomePage() {
                     </div>
                     <Link
                       to="/auth"
-                      className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-xs font-black text-black transition hover:brightness-110"
+                      className="rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 px-4 py-2 text-xs font-black text-black transition hover:brightness-110"
                     >
                       JOIN NOW 🚀
                     </Link>
@@ -246,11 +246,11 @@ export default function HomePage() {
       </section>
 
       {/* SHOWCASE TOURNAMENTS */}
-      <section className="bg-arena-hud border-b border-cyan-500/20 py-14">
+      <section className="bg-arena-hud border-b border-amber-500/20 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex items-end justify-between">
             <div>
-              <p className="text-xs font-black tracking-[0.2em] text-cyan-400">ACTIVE BATTLES 🎮</p>
+              <p className="text-xs font-black tracking-[0.2em] text-amber-400">ACTIVE BATTLES 🎮</p>
               <h2 className="font-gaming mt-1 text-3xl text-white sm:text-4xl">
                 UPCOMING TOURNAMENTS 🔥
               </h2>
@@ -268,11 +268,11 @@ export default function HomePage() {
             {sampleShowcaseTournaments.map((t) => (
               <div
                 key={t.id}
-                className="flex flex-col justify-between rounded-2xl border border-cyan-500/30 bg-[#0A0F1E] p-5 shadow-lg transition hover:border-cyan-400 hover:shadow-[0_0_30px_rgba(0,240,255,0.2)]"
+                className="flex flex-col justify-between rounded-2xl border border-amber-500/30 bg-[#0A0F1E] p-5 shadow-lg transition hover:border-amber-400 hover:shadow-[0_0_30px_rgba(250,204,21,0.2)]"
               >
                 <div>
                   <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="rounded bg-cyan-500/20 px-2.5 py-1 text-cyan-300">
+                    <span className="rounded bg-amber-500/20 px-2.5 py-1 text-amber-300">
                       {t.game.toUpperCase()}
                     </span>
                     <span className="text-emerald-400 font-bold">{t.status}</span>
@@ -288,7 +288,7 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="text-[10px] text-slate-400">STARTS</p>
-                      <p className="font-gaming text-base text-cyan-300">{t.startsIn}</p>
+                      <p className="font-gaming text-base text-amber-300">{t.startsIn}</p>
                     </div>
                   </div>
                 </div>
@@ -300,7 +300,7 @@ export default function HomePage() {
                   </div>
                   <Link
                     to="/auth"
-                    className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2.5 text-xs font-black text-black transition hover:brightness-110"
+                    className="rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 px-5 py-2.5 text-xs font-black text-black transition hover:brightness-110"
                   >
                     LOGIN TO PLAY ⚔️
                   </Link>
@@ -330,7 +330,7 @@ export default function HomePage() {
               <div className="mt-6">
                 <button
                   onClick={() => openGuide('proof')}
-                  className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-6 py-3.5 text-xs font-black text-cyan-300 transition hover:bg-cyan-500/25"
+                  className="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/15 px-6 py-3.5 text-xs font-black text-amber-300 transition hover:bg-amber-500/25"
                 >
                   <Sparkles className="h-4 w-4" />
                   VIEW PAYOUT PROOF 📜
@@ -386,7 +386,7 @@ export default function HomePage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="border-t border-cyan-500/20 bg-[#03050c] py-8 text-center text-xs text-slate-500">
+      <footer className="border-t border-amber-500/20 bg-[#03050c] py-8 text-center text-xs text-slate-500">
         <p>© {new Date().getFullYear()} BOOYAREWARDS. Official Skill Esports Tournament Platform. 🔥</p>
       </footer>
 

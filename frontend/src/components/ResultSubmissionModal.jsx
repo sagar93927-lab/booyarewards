@@ -69,7 +69,7 @@ export default function ResultSubmissionModal({ isOpen, onClose, tournament, onS
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-      <div className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-cyan-400/40 bg-[#0B0D17] p-5 text-white shadow-2xl sm:p-6">
+      <div className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-amber-400/40 bg-[#0B0D17] p-5 text-white shadow-2xl sm:p-6">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <div className="flex items-center gap-2.5">
@@ -110,7 +110,7 @@ export default function ResultSubmissionModal({ isOpen, onClose, tournament, onS
             <label className="mb-1 block text-xs font-bold text-slate-300">
               Match End / Scoreboard Screenshot *
             </label>
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-cyan-500/40 bg-[#050711] p-5 transition hover:border-cyan-400">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-amber-500/40 bg-[#050711] p-5 transition hover:border-amber-400">
               {formData.screenshotPreview ? (
                 <div className="text-center">
                   <img
@@ -124,7 +124,7 @@ export default function ResultSubmissionModal({ isOpen, onClose, tournament, onS
                 </div>
               ) : (
                 <div className="flex flex-col items-center text-center">
-                  <Camera className="h-8 w-8 text-cyan-400" />
+                  <Camera className="h-8 w-8 text-amber-400" />
                   <p className="mt-2 text-xs font-bold text-white">
                     Upload Free Fire Scoreboard / Booyah Screenshot
                   </p>
@@ -152,7 +152,7 @@ export default function ResultSubmissionModal({ isOpen, onClose, tournament, onS
                 value={formData.kills}
                 onChange={(e) => setFormData({ ...formData, kills: e.target.value })}
                 placeholder="e.g., 5"
-                className="w-full rounded-xl border border-white/15 bg-[#050711] px-3 py-2.5 text-xs font-bold text-white outline-none focus:border-cyan-400"
+                className="w-full rounded-xl border border-white/15 bg-[#050711] px-3 py-2.5 text-xs font-bold text-white outline-none focus:border-amber-400"
               />
             </div>
 
@@ -163,7 +163,7 @@ export default function ResultSubmissionModal({ isOpen, onClose, tournament, onS
               <select
                 value={formData.placement}
                 onChange={(e) => setFormData({ ...formData, placement: e.target.value })}
-                className="w-full rounded-xl border border-white/15 bg-[#050711] px-3 py-2.5 text-xs font-bold text-white outline-none focus:border-cyan-400"
+                className="w-full rounded-xl border border-white/15 bg-[#050711] px-3 py-2.5 text-xs font-bold text-white outline-none focus:border-amber-400"
               >
                 <option value="1">Rank #1 (Booyah 🏆)</option>
                 <option value="2">Rank #2 (2nd Place 🥈)</option>
@@ -184,7 +184,7 @@ export default function ResultSubmissionModal({ isOpen, onClose, tournament, onS
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               placeholder="e.g., Squad Captain: SHADOW_FF"
-              className="w-full rounded-xl border border-white/15 bg-[#050711] px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-400"
+              className="w-full rounded-xl border border-white/15 bg-[#050711] px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-amber-400"
             />
           </div>
 
@@ -206,7 +206,7 @@ export default function ResultSubmissionModal({ isOpen, onClose, tournament, onS
             </button>
             <button
               type="submit"
-              className="flex-1 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 py-3 text-xs font-black text-black shadow-[0_0_20px_rgba(0,240,255,0.4)] active:scale-95"
+              className="flex-1 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 py-3 text-xs font-black text-black shadow-[0_0_20px_rgba(250,204,21,0.4)] active:scale-95"
             >
               VERIFY & SUBMIT RESULT 🚀
             </button>

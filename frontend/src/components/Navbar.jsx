@@ -43,12 +43,12 @@ export default function Navbar() {
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#050814]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-3.5 py-3 sm:px-6 lg:px-8">
           <Link to="/tournaments" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/50 bg-cyan-500/20 shadow-[0_0_15px_rgba(0,240,255,0.4)]">
-              <Trophy className="h-5 w-5 text-cyan-400" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/50 bg-amber-500/20 shadow-[0_0_15px_rgba(250,204,21,0.4)]">
+              <Trophy className="h-5 w-5 text-amber-400" />
             </div>
             <div>
               <span className="font-gaming text-xl text-white tracking-wider">
-                BOOYA<span className="text-cyan-400">REWARDS</span>
+                BOOYA<span className="text-amber-400">REWARDS</span>
               </span>
             </div>
           </Link>
@@ -58,7 +58,7 @@ export default function Navbar() {
             <NavLink
               to="/tournaments"
               className={({ isActive }) =>
-                isActive ? 'text-cyan-400' : 'text-slate-300 hover:text-white'
+                isActive ? 'text-amber-400' : 'text-slate-300 hover:text-white'
               }
             >
               ARENA ⚔️
@@ -66,7 +66,7 @@ export default function Navbar() {
             <NavLink
               to="/community"
               className={({ isActive }) =>
-                isActive ? 'text-cyan-400' : 'text-slate-300 hover:text-white'
+                isActive ? 'text-amber-400' : 'text-slate-300 hover:text-white'
               }
             >
               COMMUNITY 📢
@@ -74,7 +74,7 @@ export default function Navbar() {
             <NavLink
               to="/leaderboards"
               className={({ isActive }) =>
-                isActive ? 'text-cyan-400' : 'text-slate-300 hover:text-white'
+                isActive ? 'text-amber-400' : 'text-slate-300 hover:text-white'
               }
             >
               RANKS 👑
@@ -82,7 +82,7 @@ export default function Navbar() {
             <NavLink
               to="/dashboard"
               className={({ isActive }) =>
-                isActive ? 'text-cyan-400' : 'text-slate-300 hover:text-white'
+                isActive ? 'text-amber-400' : 'text-slate-300 hover:text-white'
               }
             >
               MY PROFILE 👤
@@ -104,7 +104,7 @@ export default function Navbar() {
                 to="/dashboard"
                 className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white"
               >
-                <User className="h-3.5 w-3.5 text-cyan-400" />
+                <User className="h-3.5 w-3.5 text-amber-400" />
                 <span>@{savedUser.username}</span>
                 {isDeveloper() && (
                   <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-sky-500 text-[8px] font-black text-black">
@@ -115,7 +115,7 @@ export default function Navbar() {
             ) : (
               <Link
                 to="/auth"
-                className="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-black text-black"
+                className="rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-black text-black"
               >
                 LOGIN
               </Link>
@@ -131,7 +131,7 @@ export default function Navbar() {
             to="/"
             className={({ isActive }) =>
               `flex flex-col items-center py-1.5 text-[10px] font-bold ${
-                isActive ? 'text-cyan-400' : 'text-slate-400'
+                isActive ? 'text-amber-400' : 'text-slate-400'
               }`
             }
           >
@@ -143,7 +143,7 @@ export default function Navbar() {
             to="/tournaments"
             className={({ isActive }) =>
               `flex flex-col items-center py-1.5 text-[10px] font-bold ${
-                isActive ? 'text-cyan-400' : 'text-slate-400'
+                isActive ? 'text-amber-400' : 'text-slate-400'
               }`
             }
           >
@@ -155,7 +155,7 @@ export default function Navbar() {
             to="/community"
             className={({ isActive }) =>
               `flex flex-col items-center py-1.5 text-[10px] font-bold ${
-                isActive ? 'text-cyan-400' : 'text-slate-400'
+                isActive ? 'text-amber-400' : 'text-slate-400'
               }`
             }
           >
@@ -167,7 +167,7 @@ export default function Navbar() {
             to={savedUser ? "/dashboard" : "/auth"}
             className={({ isActive }) =>
               `flex flex-col items-center py-1.5 text-[10px] font-bold ${
-                isActive ? 'text-cyan-400' : 'text-slate-400'
+                isActive ? 'text-amber-400' : 'text-slate-400'
               }`
             }
           >

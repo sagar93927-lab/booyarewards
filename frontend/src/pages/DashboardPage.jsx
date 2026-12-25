@@ -305,7 +305,7 @@ export default function DashboardPage() {
 
         {/* DIRECT TEAM PAYOUT BAR */}
         {isInspectingOther && isSuperAdminOrTeam() && (
-          <div className="rounded-2xl border border-emerald-400/40 bg-[#0c101d] p-5 shadow-xl">
+          <div className="rounded-2xl border border-emerald-400/40 bg-[#111115] p-5 shadow-xl">
             <h3 className="font-gaming text-base text-emerald-300">
               💸 DIRECT PRIZE PAYOUT TO @{activeProfile.username}
             </h3>
@@ -323,7 +323,7 @@ export default function DashboardPage() {
                 value={prizeAmount}
                 onChange={(e) => setPrizeAmount(e.target.value)}
                 placeholder="₹ Amount"
-                className="w-28 rounded-xl border border-white/15 bg-[#060812] px-3.5 py-2.5 text-xs font-bold text-white outline-none focus:border-emerald-400"
+                className="w-28 rounded-xl border border-white/15 bg-[#070709] px-3.5 py-2.5 text-xs font-bold text-white outline-none focus:border-emerald-400"
               />
 
               {activeProfile.upiId && (
@@ -351,7 +351,7 @@ export default function DashboardPage() {
         )}
 
         {/* MAIN FULL PROFILE CARD */}
-        <div className="rounded-2xl border border-white/10 bg-[#0c101d] p-5 shadow-xl sm:p-7">
+        <div className="rounded-2xl border border-white/10 bg-[#111115] p-5 shadow-xl sm:p-7">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <div className="relative shrink-0">
@@ -359,15 +359,15 @@ export default function DashboardPage() {
                   <img
                     src={activeProfile.dpPreview}
                     alt={activeProfile.username}
-                    className="h-20 w-20 rounded-full border-2 border-cyan-400 object-cover sm:h-24 sm:w-24"
+                    className="h-20 w-20 rounded-full border-2 border-amber-400 object-cover sm:h-24 sm:w-24"
                   />
                 ) : (
-                  <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-cyan-400 bg-cyan-500/15 font-gaming text-3xl text-cyan-300 sm:h-24 sm:w-24">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-amber-400 bg-amber-500/15 font-gaming text-3xl text-amber-300 sm:h-24 sm:w-24">
                     {(activeProfile.username || 'P')[0].toUpperCase()}
                   </div>
                 )}
                 {!isInspectingOther && (
-                  <label className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-cyan-400 text-black shadow-lg hover:bg-cyan-300">
+                  <label className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-amber-400 text-black shadow-lg hover:bg-amber-300">
                     <Camera className="h-4 w-4" />
                     <input type="file" accept="image/*" onChange={handleDpUpload} className="hidden" />
                   </label>
@@ -384,7 +384,7 @@ export default function DashboardPage() {
                       <Crown className="h-3 w-3" /> DEVELOPER / TEAM
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/15 px-2.5 py-0.5 text-[10px] font-black text-cyan-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-black text-amber-300">
                       <ShieldCheck className="h-3 w-3" /> VERIFIED PLAYER
                     </span>
                   )}
@@ -393,7 +393,7 @@ export default function DashboardPage() {
                   {!isInspectingOther && (
                     <button
                       onClick={handleOpenEditForm}
-                      className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-2.5 py-1 text-[10px] font-black text-cyan-300 hover:bg-cyan-500/25"
+                      className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-[10px] font-black text-amber-300 hover:bg-amber-500/25"
                       title="Edit Profile, Email, Password & UPI ID"
                     >
                       <Edit3 className="h-3.5 w-3.5" /> EDIT PROFILE
@@ -401,7 +401,7 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                <p className="text-xs font-bold text-cyan-400">@{activeProfile.username}</p>
+                <p className="text-xs font-bold text-amber-400">@{activeProfile.username}</p>
                 <p className="mt-1 text-xs text-slate-300">{activeProfile.bio}</p>
 
                 {activeProfile.instaLink && (
@@ -439,10 +439,10 @@ export default function DashboardPage() {
           {!isInspectingOther && isEditingProfile && (
             <form
               onSubmit={handleSaveFullProfile}
-              className="mt-5 space-y-4 rounded-2xl border border-cyan-400/40 bg-[#060812] p-4 sm:p-5"
+              className="mt-5 space-y-4 rounded-2xl border border-amber-400/40 bg-[#070709] p-4 sm:p-5"
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                <h3 className="font-gaming text-sm text-cyan-300">
+                <h3 className="font-gaming text-sm text-amber-300">
                   ✏️ EDIT PROFILE, EMAIL, PASSWORD & UPI ID
                 </h3>
                 <button
@@ -467,7 +467,7 @@ export default function DashboardPage() {
                     type="text"
                     value={editForm.fullName}
                     onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-[#0c101d] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
                   />
                 </div>
                 <div>
@@ -481,7 +481,7 @@ export default function DashboardPage() {
                     onChange={(e) =>
                       setEditForm({ ...editForm, phone: e.target.value.replace(/\D/g, '') })
                     }
-                    className="w-full rounded-xl border border-white/15 bg-[#0c101d] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
                   />
                 </div>
                 <div>
@@ -492,7 +492,7 @@ export default function DashboardPage() {
                     type="email"
                     value={editForm.newEmail}
                     onChange={(e) => setEditForm({ ...editForm, newEmail: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-[#0c101d] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
                   />
                 </div>
                 <div>
@@ -505,7 +505,7 @@ export default function DashboardPage() {
                       value={editForm.newPassword}
                       onChange={(e) => setEditForm({ ...editForm, newPassword: e.target.value })}
                       placeholder="Leave blank to keep old password"
-                      className="w-full rounded-xl border border-white/15 bg-[#0c101d] px-3 py-2 pr-9 text-xs text-white outline-none focus:border-amber-400"
+                      className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 pr-9 text-xs text-white outline-none focus:border-amber-400"
                     />
                     <button
                       type="button"
@@ -524,7 +524,7 @@ export default function DashboardPage() {
                     type="text"
                     value={editForm.ffName}
                     onChange={(e) => setEditForm({ ...editForm, ffName: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-[#0c101d] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
                   />
                 </div>
                 <div>
@@ -535,7 +535,7 @@ export default function DashboardPage() {
                     type="text"
                     value={editForm.ffUid}
                     onChange={(e) => setEditForm({ ...editForm, ffUid: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-[#0c101d] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
                   />
                 </div>
                 <div>
@@ -547,7 +547,7 @@ export default function DashboardPage() {
                     value={editForm.upiId}
                     onChange={(e) => setEditForm({ ...editForm, upiId: e.target.value })}
                     placeholder="e.g. yourname@ybl or 9876543210@paytm"
-                    className="w-full rounded-xl border border-emerald-500/40 bg-[#0c101d] px-3 py-2 text-xs font-mono text-emerald-300 outline-none focus:border-emerald-400"
+                    className="w-full rounded-xl border border-emerald-500/40 bg-[#111115] px-3 py-2 text-xs font-mono text-emerald-300 outline-none focus:border-emerald-400"
                   />
                 </div>
                 <div>
@@ -559,7 +559,7 @@ export default function DashboardPage() {
                     value={editForm.instaLink}
                     onChange={(e) => setEditForm({ ...editForm, instaLink: e.target.value })}
                     placeholder="e.g. @sagar_ff"
-                    className="w-full rounded-xl border border-white/15 bg-[#0c101d] px-3 py-2 text-xs text-white outline-none focus:border-pink-400"
+                    className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-pink-400"
                   />
                 </div>
               </div>
@@ -571,14 +571,14 @@ export default function DashboardPage() {
                   value={editForm.bio}
                   onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
                   placeholder="Apne baare mein likhein..."
-                  className="w-full rounded-xl border border-white/15 bg-[#0c101d] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                  className="w-full rounded-xl border border-white/15 bg-[#111115] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
                 />
               </div>
 
               <div className="flex gap-2.5 pt-1">
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 rounded-xl bg-cyan-400 px-5 py-2.5 text-xs font-black text-black hover:bg-cyan-300"
+                  className="flex items-center gap-1.5 rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-black text-black hover:bg-amber-300"
                 >
                   <Save className="h-4 w-4" /> SAVE PROFILE CHANGES
                 </button>
@@ -594,16 +594,16 @@ export default function DashboardPage() {
           )}
 
           {/* RANK & XP PROGRESS BAR */}
-          <div className="mt-5 rounded-xl border border-cyan-500/25 bg-[#060812] p-3.5">
+          <div className="mt-5 rounded-xl border border-amber-500/25 bg-[#070709] p-3.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-gaming text-cyan-300">
+              <span className="font-gaming text-amber-300">
                 LEVEL {level} • {rankTitle}
               </span>
               <span className="font-mono text-[11px] text-slate-400">{xp} XP</span>
             </div>
             <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all"
+                className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-400 transition-all"
                 style={{ width: `${xpPercent}%` }}
               />
             </div>
@@ -611,26 +611,26 @@ export default function DashboardPage() {
 
           {/* 4 STATS CARDS */}
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-white/10 bg-[#060812] p-3.5">
+            <div className="rounded-xl border border-white/10 bg-[#070709] p-3.5">
               <p className="text-[10px] font-bold text-slate-400">WINNINGS WALLET</p>
               <p className="font-gaming mt-1 text-xl text-emerald-400">
                 {activeProfile.walletBalance || '₹0'}
               </p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#060812] p-3.5">
+            <div className="rounded-xl border border-white/10 bg-[#070709] p-3.5">
               <p className="text-[10px] font-bold text-slate-400">FREE FIRE UID</p>
-              <p className="font-mono mt-1 text-sm font-bold text-cyan-300">
+              <p className="font-mono mt-1 text-sm font-bold text-amber-300">
                 {activeProfile.ffUid || 'Not Set'}
               </p>
               <p className="text-[10px] text-slate-400">{activeProfile.ffName || ''}</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#060812] p-3.5">
+            <div className="rounded-xl border border-white/10 bg-[#070709] p-3.5">
               <p className="text-[10px] font-bold text-slate-400">MATCHES / WINS</p>
               <p className="font-gaming mt-1 text-xl text-amber-300">
                 {activeProfile.matches || 0} / {activeProfile.wins || 0} 🏆
               </p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#060812] p-3.5">
+            <div className="rounded-xl border border-white/10 bg-[#070709] p-3.5">
               <p className="text-[10px] font-bold text-slate-400">PAYOUT UPI ID</p>
               <p className="font-mono mt-1 truncate text-xs font-bold text-emerald-400">
                 {activeProfile.upiId || 'Not Set'}
@@ -641,7 +641,7 @@ export default function DashboardPage() {
 
         {/* EXCLUSIVE DEVELOPER & ALLOTTED BOOYA TEAM PLAYER SEARCH BAR */}
         {!isInspectingOther && isSuperAdminOrTeam() && (
-          <div className="rounded-2xl border border-amber-400/40 bg-gradient-to-br from-[#0c101d] to-[#13111c] p-5 shadow-xl sm:p-6">
+          <div className="rounded-2xl border border-amber-400/40 bg-gradient-to-br from-[#111115] to-[#13111c] p-5 shadow-xl sm:p-6">
             <div className="flex items-center gap-2">
               <Crown className="h-5 w-5 text-amber-400" />
               <div>
@@ -666,7 +666,7 @@ export default function DashboardPage() {
                     fetchPlayers(val);
                   }}
                   placeholder="Type @username, Free Fire UID, or Name..."
-                  className="w-full rounded-xl border border-white/15 bg-[#060812] py-2.5 pl-10 pr-4 text-xs font-semibold text-white outline-none focus:border-amber-400"
+                  className="w-full rounded-xl border border-white/15 bg-[#070709] py-2.5 pl-10 pr-4 text-xs font-semibold text-white outline-none focus:border-amber-400"
                 />
               </div>
               <button
@@ -697,17 +697,17 @@ export default function DashboardPage() {
                       setProfileTab('details');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="flex items-center justify-between rounded-xl border border-white/10 bg-[#060812] p-3 text-left transition hover:border-amber-400/60 active:scale-95"
+                    className="flex items-center justify-between rounded-xl border border-white/10 bg-[#070709] p-3 text-left transition hover:border-amber-400/60 active:scale-95"
                   >
                     <div className="flex items-center gap-3">
                       {p.dpPreview ? (
                         <img
                           src={p.dpPreview}
                           alt={p.username}
-                          className="h-10 w-10 rounded-full border border-cyan-400 object-cover"
+                          className="h-10 w-10 rounded-full border border-amber-400 object-cover"
                         />
                       ) : (
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-500/20 font-gaming text-sm text-cyan-300">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 font-gaming text-sm text-amber-300">
                           {(p.username || 'P')[0].toUpperCase()}
                         </div>
                       )}
@@ -729,14 +729,14 @@ export default function DashboardPage() {
         )}
 
         {/* RICH PLAYER HISTORY & ACCOUNT DETAILS TABS */}
-        <div className="rounded-2xl border border-white/10 bg-[#0c101d] p-5 shadow-xl sm:p-6">
+        <div className="rounded-2xl border border-white/10 bg-[#111115] p-5 shadow-xl sm:p-6">
           <div className="flex gap-2 border-b border-white/10 pb-3">
             <button
               onClick={() => setProfileTab('matches')}
               className={`rounded-lg px-3.5 py-2 text-xs font-black transition ${
                 profileTab === 'matches'
-                  ? 'bg-cyan-400 text-black'
-                  : 'bg-[#060812] text-slate-400 hover:text-white'
+                  ? 'bg-amber-400 text-black'
+                  : 'bg-[#070709] text-slate-400 hover:text-white'
               }`}
             >
               ⚔️ MATCH HISTORY ({matchHistory.length})
@@ -746,7 +746,7 @@ export default function DashboardPage() {
               className={`rounded-lg px-3.5 py-2 text-xs font-black transition ${
                 profileTab === 'payouts'
                   ? 'bg-emerald-400 text-black'
-                  : 'bg-[#060812] text-slate-400 hover:text-white'
+                  : 'bg-[#070709] text-slate-400 hover:text-white'
               }`}
             >
               💸 PRIZE PAYOUTS ({payoutHistory.length})
@@ -756,7 +756,7 @@ export default function DashboardPage() {
               className={`rounded-lg px-3.5 py-2 text-xs font-black transition ${
                 profileTab === 'details'
                   ? 'bg-amber-400 text-black'
-                  : 'bg-[#060812] text-slate-400 hover:text-white'
+                  : 'bg-[#070709] text-slate-400 hover:text-white'
               }`}
             >
               🪪 ACCOUNT & QR
@@ -766,13 +766,13 @@ export default function DashboardPage() {
           {profileTab === 'matches' && (
             <div className="mt-4">
               {matchHistory.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-white/15 bg-[#060812] p-6 text-center">
-                  <Gamepad2 className="mx-auto h-7 w-7 text-cyan-400" />
+                <div className="rounded-xl border border-dashed border-white/15 bg-[#070709] p-6 text-center">
+                  <Gamepad2 className="mx-auto h-7 w-7 text-amber-400" />
                   <p className="font-gaming mt-2 text-sm text-white">ABHI KOI MATCH HISTORY NAHI HAI</p>
                   {!isInspectingOther && (
                     <button
                       onClick={() => navigate('/tournaments')}
-                      className="mt-3 rounded-xl bg-cyan-400 px-4 py-2 text-xs font-black text-black"
+                      className="mt-3 rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-black"
                     >
                       EXPLORE TOURNAMENTS ⚔️
                     </button>
@@ -783,7 +783,7 @@ export default function DashboardPage() {
                   {matchHistory.map((m, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between rounded-xl border border-white/10 bg-[#060812] p-3.5 text-xs"
+                      className="flex items-center justify-between rounded-xl border border-white/10 bg-[#070709] p-3.5 text-xs"
                     >
                       <div>
                         <p className="font-gaming text-sm text-white">{m.title}</p>
@@ -792,7 +792,7 @@ export default function DashboardPage() {
                         </p>
                       </div>
                       <div className="text-right">
-                        <span className="rounded bg-cyan-500/20 px-2 py-0.5 text-[10px] font-bold text-cyan-300">
+                        <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">
                           {m.status}
                         </span>
                         <p className="mt-1 font-bold text-emerald-400">{m.entryFee}</p>
@@ -807,7 +807,7 @@ export default function DashboardPage() {
           {profileTab === 'payouts' && (
             <div className="mt-4">
               {payoutHistory.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-white/15 bg-[#060812] p-6 text-center">
+                <div className="rounded-xl border border-dashed border-white/15 bg-[#070709] p-6 text-center">
                   <Wallet className="mx-auto h-7 w-7 text-emerald-400" />
                   <p className="font-gaming mt-2 text-sm text-white">NO PAYOUT RECEIPTS YET</p>
                 </div>
@@ -816,7 +816,7 @@ export default function DashboardPage() {
                   {payoutHistory.map((pay, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-[#060812] p-3.5 text-xs"
+                      className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-[#070709] p-3.5 text-xs"
                     >
                       <div>
                         <p className="font-bold text-white">{pay.note}</p>
@@ -835,8 +835,8 @@ export default function DashboardPage() {
 
           {profileTab === 'details' && (
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2 rounded-xl border border-white/10 bg-[#060812] p-4 text-xs">
-                <p className="font-gaming text-sm text-cyan-300">REGISTERED PLAYER DETAILS</p>
+              <div className="space-y-2 rounded-xl border border-white/10 bg-[#070709] p-4 text-xs">
+                <p className="font-gaming text-sm text-amber-300">REGISTERED PLAYER DETAILS</p>
                 <p>
                   <span className="text-slate-400">Email:</span>{' '}
                   <strong className="text-white">{activeProfile.email}</strong>
@@ -851,7 +851,7 @@ export default function DashboardPage() {
                 </p>
                 <p>
                   <span className="text-slate-400">Free Fire UID:</span>{' '}
-                  <strong className="font-mono text-cyan-300">
+                  <strong className="font-mono text-amber-300">
                     {activeProfile.ffUid || 'Not Set'}
                   </strong>
                 </p>
@@ -864,7 +864,7 @@ export default function DashboardPage() {
               </div>
 
               {activeProfile.qrPreview && (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-white/10 bg-[#060812] p-4">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-white/10 bg-[#070709] p-4">
                   <img
                     src={activeProfile.qrPreview}
                     alt="UPI QR"

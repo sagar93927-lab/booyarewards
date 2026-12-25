@@ -375,7 +375,7 @@ export default function AuthPage() {
                       setSignupData({ ...signupData, phone: e.target.value.replace(/\D/g, '') })
                     }
                     placeholder="e.g. 9876543210"
-                    className="w-full rounded-lg border border-white/15 bg-[#09090D] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-cyan-400"
+                    className="w-full rounded-lg border border-white/15 bg-[#09090D] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400"
                   />
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
