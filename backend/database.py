@@ -3,7 +3,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 
 MONGO_URL = os.getenv(
     "MONGO_URL",
-    "mongodb+srv://sagar93927_db_user:Sagar93927@cluster0.ghrlbw2.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
+    "mongodb+srv://booyaadmin:sagar6540@cluster0.ghrlbw2.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
 )
 
 client = AsyncIOMotorClient(
