@@ -107,7 +107,7 @@ export default function AuthPage() {
       setSuccessMsg('Account created in Cloud MongoDB! Redirecting to Dashboard...');
       setTimeout(() => navigate('/dashboard'), 1200);
     } catch (err) {
-      setErrorMsg('Backend server se connect nahi ho pa raha! Check karein ki uvicorn chalu hai.');
+      setErrorMsg('Backend server se connect nahi ho pa raha! Server wake up ho raha hai—20 second baad dobara Login dabayein.');
     }
   };
 
@@ -136,7 +136,7 @@ export default function AuthPage() {
       setSuccessMsg('Login successful! Welcome back to BOOYAREWARDS.');
       setTimeout(() => navigate('/dashboard'), 900);
     } catch (err) {
-      setErrorMsg('Backend server se connect nahi ho pa raha! Check karein ki uvicorn chalu hai.');
+      setErrorMsg('Backend server se connect nahi ho pa raha! Server wake up ho raha hai—20 second baad dobara Login dabayein.');
     }
   };
 
