@@ -23,10 +23,24 @@ import {
   Wallet,
 } from 'lucide-react';
 
-const API_BASE = 'https://booyarewards-api.onrender.com';
+const API_BASE = 'https://onrender.com';
 const SB_URL = 'https://mpunhsycpsawxgznwnjh.supabase.co';
 const SB_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
-const SB_HEADERS = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' };
+const SB_HEADERS = {
+  apikey: SB_KEY,
+  Authorization: `Bearer ${SB_KEY}`,
+  'Content-Type': 'application/json',
+  Prefer: 'resolution=merge-duplicates,return=representation',
+};
+
+const ROLE_PERMISSIONS = [
+  { key: 'canHostTournaments', label: '⚔️ Host Matches' },
+  { key: 'canManagePayouts', label: '🛡️ Panel & Payouts' },
+  { key: 'canManageEvents', label: '🎞️ Event Slides' },
+  { key: 'canManageCommunity', label: '📢 Community' },
+  { key: 'canSolveQueries', label: '💬 Query Solver' },
+  { key: 'isSocialPromoter', label: '📣 Social Promoter' },
+];
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -69,20 +83,28 @@ export default function DashboardPage() {
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState('');
   const [viewingPlayer, setViewingPlayer] = useState(null);
+  const [viewingPlayerRole, setViewingPlayerRole] = useState(null);
   const [prizeAmount, setPrizeAmount] = useState('50');
   const [payoutSuccess, setPayoutSuccess] = useState('');
 
-  // OPTION 2: SEPARATE TEAM ALLOT & PERMISSION MANAGER STATE
+  // OPTION 2: BOOYA TEAM ALLOT & PERMISSION MANAGER STATE
   const [teamMembers, setTeamMembers] = useState([]);
   const [myTeamRole, setMyTeamRole] = useState(null);
   const [assignForm, setAssignForm] = useState({
     username: '',
-    roleTitle: 'Host & Live Match Creator', canHostTournaments: true, canManagePayouts: false, canManageEvents: false, canManageCommunity: false, canSolveQueries: false, isSocialPromoter: false,
+    roleTitle: 'BOOYA Team Member',
+    canHostTournaments: false,
+    canManagePayouts: false,
+    canManageEvents: false,
+    canManageCommunity: false,
+    canSolveQueries: false,
+    isSocialPromoter: false,
   });
   const [teamMsg, setTeamMsg] = useState('');
   const [teamErr, setTeamErr] = useState('');
 
-  const [profileTab, setProfileTab] = useState('matches'); const [totalSignups, setTotalSignups] = useState(0);
+  const [profileTab, setProfileTab] = useState('matches');
+  const [totalSignups, setTotalSignups] = useState(0);
 
   if (!user) return null;
 
@@ -99,11 +121,11 @@ export default function DashboardPage() {
 
   const fetchTeamRoles = async () => {
     try {
-      const res = await fetch(`${API_BASE}/api/v1/team`);
+      const res = await fetch(`${SB_URL}/rest/v1/team_roles?select=*`, { headers: SB_HEADERS });
       const data = await res.json();
-      if (res.ok && Array.isArray(data.team)) {
-        setTeamMembers(data.team);
-        const mine = data.team.find(
+      if (res.ok && Array.isArray(data)) {
+        setTeamMembers(data);
+        const mine = data.find(
           (m) => m.username?.toLowerCase() === user.username?.toLowerCase()
         );
         setMyTeamRole(mine || null);
@@ -114,6 +136,10 @@ export default function DashboardPage() {
   };
 
   const fetchPlayers = async (queryText = '') => {
+    if (!queryText.trim()) {
+      setSearchResults([]);
+      return;
+    }
     setSearching(true);
     setSearchError('');
     try {
@@ -131,6 +157,41 @@ export default function DashboardPage() {
     } finally {
       setSearching(false);
     }
+  };
+
+  const handleInspectTeamMember = async (memberObj) => {
+    setPayoutSuccess('');
+    setViewingPlayerRole(memberObj);
+    try {
+      const res = await fetch(
+        `${API_BASE}/api/v1/users/search?q=${encodeURIComponent(memberObj.username)}`
+      );
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.users)) {
+        const exact = data.users.find(
+          (u) => u.username?.toLowerCase() === memberObj.username?.toLowerCase()
+        );
+        if (exact) {
+          setViewingPlayer(exact);
+          setProfileTab('details');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+      }
+    } catch {
+      // fallback below
+    }
+    setViewingPlayer({
+      username: memberObj.username,
+      fullName: memberObj.fullName || memberObj.username,
+      dpPreview: memberObj.dpPreview || '',
+      bio: 'Official BOOYAREWARDS Team Member',
+      xp: 250,
+      matches: 0,
+      wins: 0,
+    });
+    setProfileTab('details');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -153,10 +214,13 @@ export default function DashboardPage() {
       } catch {
         // silent
       }
-      fetchTeamRoles(); fetch(API_BASE + "/api/v1/users/count").then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
-      if (isMainDeveloper()) {
-        fetchPlayers('');
-      }
+      fetchTeamRoles();
+      fetch(`${API_BASE}/api/v1/users/count`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (typeof d.totalUsers === 'number') setTotalSignups(d.totalUsers);
+        })
+        .catch(() => {});
     };
     initDashboard();
   }, []);
@@ -165,42 +229,64 @@ export default function DashboardPage() {
     e.preventDefault();
     setTeamMsg('');
     setTeamErr('');
-    if (!assignForm.username.trim()) {
+    const cleanU = assignForm.username.trim().lstrip ? assignForm.username.trim().replace(/^@+/, '') : assignForm.username.trim().replace(/^@+/, '');
+    if (!cleanU) {
       setTeamErr('Player ka @username likhna zaroori hai.');
       return;
     }
 
+    const payload = {
+      username: cleanU,
+      fullName: cleanU,
+      roleTitle: assignForm.roleTitle.trim() || 'BOOYA Team Member',
+      canHostTournaments: Boolean(assignForm.canHostTournaments),
+      canManagePayouts: Boolean(assignForm.canManagePayouts),
+      canManageEvents: Boolean(assignForm.canManageEvents),
+      canManageCommunity: Boolean(assignForm.canManageCommunity),
+      canSolveQueries: Boolean(assignForm.canSolveQueries),
+      isSocialPromoter: Boolean(assignForm.isSocialPromoter),
+    };
+
     try {
-      const res = await fetch(`${API_BASE}/api/v1/team/assign`, {
+      const res = await fetch(`${SB_URL}/rest/v1/team_roles`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(assignForm),
+        headers: SB_HEADERS,
+        body: JSON.stringify(payload),
       });
-      const data = await res.json();
       if (!res.ok) {
-        setTeamErr(data.detail || 'Allot failed.');
+        const errT = await res.text();
+        setTeamErr(`Allot failed: ${errT}`);
         return;
       }
-      setTeamMsg(`@${data.member.username} ko BOOYA Team mein allot kar diya gaya! ✓`);
+      setTeamMsg(`@${cleanU} ko BOOYA Team mein allot kar diya gaya! ✓`);
       setAssignForm({
         username: '',
-        roleTitle: 'Host & Live Match Creator', canHostTournaments: true, canManagePayouts: false, canManageEvents: false, canManageCommunity: false, canSolveQueries: false, isSocialPromoter: false,
+        roleTitle: 'BOOYA Team Member',
+        canHostTournaments: false,
+        canManagePayouts: false,
+        canManageEvents: false,
+        canManageCommunity: false,
+        canSolveQueries: false,
+        isSocialPromoter: false,
       });
-      fetchTeamRoles(); fetch(API_BASE + "/api/v1/users/count").then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
+      fetchTeamRoles();
     } catch {
-      setTeamErr('Backend server se connect nahi ho pa raha.');
+      setTeamErr('Supabase Cloud se connect nahi ho pa raha.');
     }
   };
 
   const handleTogglePermission = async (member, fieldKey) => {
-    const updatedPayload = { ...member, [fieldKey]: !member[fieldKey] };
+    const newVal = !Boolean(member[fieldKey]);
+    setTeamMembers((prev) =>
+      prev.map((m) => (m.username === member.username ? { ...m, [fieldKey]: newVal } : m))
+    );
     try {
-      const res = await fetch(`${API_BASE}/api/v1/team/assign`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updatedPayload),
+      await fetch(`${SB_URL}/rest/v1/team_roles?username=eq.${encodeURIComponent(member.username)}`, {
+        method: 'PATCH',
+        headers: SB_HEADERS,
+        body: JSON.stringify({ [fieldKey]: newVal }),
       });
-      if (res.ok) fetchTeamRoles(); fetch(API_BASE + "/api/v1/users/count").then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
+      fetchTeamRoles();
     } catch {
       // silent
     }
@@ -208,12 +294,16 @@ export default function DashboardPage() {
 
   const handleUnallotMember = async (targetUsername) => {
     try {
-      const res = await fetch(`${API_BASE}/api/v1/team/${encodeURIComponent(targetUsername)}`, {
-        method: 'DELETE',
-      });
+      const res = await fetch(
+        `${SB_URL}/rest/v1/team_roles?username=eq.${encodeURIComponent(targetUsername)}`,
+        {
+          method: 'DELETE',
+          headers: SB_HEADERS,
+        }
+      );
       if (res.ok) {
         setTeamMsg(`@${targetUsername} ko BOOYA Team se unallot (remove) kar diya gaya.`);
-        fetchTeamRoles(); fetch(API_BASE + "/api/v1/users/count").then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
+        fetchTeamRoles();
       }
     } catch {
       // silent
@@ -348,7 +438,7 @@ export default function DashboardPage() {
         setUser(synced);
         localStorage.setItem('booyarewards_user', JSON.stringify(synced));
         setIsEditingProfile(false);
-        setSaveProfileMsg('Profile, Email & Password saved in Cloud MongoDB! ✓');
+        setSaveProfileMsg('Profile, Email & Password saved in Cloud! ✓');
         setTimeout(() => setSaveProfileMsg(''), 3500);
       }
     } catch {
@@ -363,6 +453,7 @@ export default function DashboardPage() {
 
   const activeProfile = viewingPlayer || user;
   const isInspectingOther = Boolean(viewingPlayer);
+  const displayedTeamRole = isInspectingOther ? viewingPlayerRole : myTeamRole;
 
   const xp = activeProfile.xp || 100;
   const level = Math.max(1, Math.floor(xp / 250) + 1);
@@ -403,17 +494,18 @@ export default function DashboardPage() {
             <button
               onClick={() => {
                 setViewingPlayer(null);
+                setViewingPlayerRole(null);
                 setPayoutSuccess('');
                 setProfileTab('matches');
               }}
               className="flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-black hover:bg-amber-300"
             >
-              <ArrowLeft className="h-4 w-4" /> BACK TO MY PROFILE & SEARCH
+              <ArrowLeft className="h-4 w-4" /> BACK TO MY PROFILE
             </button>
           </div>
         )}
 
-        {/* DIRECT PAYOUT STRIP (When inspecting a searched player) */}
+        {/* DIRECT PAYOUT STRIP */}
         {isInspectingOther && canManagePayouts() && (
           <div className="rounded-2xl border border-emerald-400/40 bg-[#111115] p-5 shadow-xl">
             <h3 className="font-gaming text-base text-emerald-300">
@@ -500,9 +592,9 @@ export default function DashboardPage() {
                       <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-black text-amber-300">
                         <Crown className="h-3 w-3" /> FOUNDER / DEVELOPER
                       </span>
-                    ) : !isInspectingOther && myTeamRole ? (
+                    ) : displayedTeamRole ? (
                       <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-black text-emerald-300">
-                        <ShieldCheck className="h-3 w-3" /> BOOYA TEAM • {myTeamRole.roleTitle.toUpperCase()}
+                        <ShieldCheck className="h-3 w-3" /> BOOYA TEAM • {displayedTeamRole.roleTitle.toUpperCase()}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-black text-amber-300">
@@ -533,6 +625,25 @@ export default function DashboardPage() {
                 </button>
               )}
             </div>
+
+            {/* PROFESSION & ASSIGNED ROLES BOX (Shows all active roles on Team Member's Profile) */}
+            {displayedTeamRole && !isMainDeveloper() && (
+              <div className="mt-4 rounded-xl border border-amber-400/40 bg-amber-500/10 p-3.5">
+                <p className="text-[10px] font-black tracking-wider text-amber-300">
+                  🛡️ BOOYA TEAM PROFESSION & ASSIGNED ROLES
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {ROLE_PERMISSIONS.filter((r) => Boolean(displayedTeamRole[r.key])).map((r) => (
+                    <span
+                      key={r.key}
+                      className="rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-black text-emerald-200"
+                    >
+                      {r.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="mt-4 space-y-2.5">
               <p className="text-xs text-slate-300 sm:text-sm">{activeProfile.bio}</p>
@@ -595,8 +706,7 @@ export default function DashboardPage() {
                   </div>
                 )}
 
-                
-              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-[11px] font-bold text-slate-300">Full Name</label>
                     <input
@@ -833,7 +943,7 @@ export default function DashboardPage() {
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="space-y-2 rounded-xl border border-white/10 bg-[#070709] p-4 text-xs">
                 <p className="font-gaming text-sm text-amber-300">REGISTERED PLAYER DETAILS</p>
-                <p><span className="text-slate-400">Email:</span> <strong className="text-white">{activeProfile.email}</strong></p>
+                <p><span className="text-slate-400">Email:</span> <strong className="text-white">{activeProfile.email || 'Team Member'}</strong></p>
                 <p><span className="text-slate-400">Mobile:</span> <strong className="text-white">{activeProfile.phone || 'Not Added'}</strong></p>
                 <p><span className="text-slate-400">Free Fire IGN:</span> <strong className="text-white">{activeProfile.ffName || 'Not Set'}</strong></p>
                 <p><span className="text-slate-400">Free Fire UID:</span> <strong className="font-mono text-amber-300">{activeProfile.ffUid || 'Not Set'}</strong></p>
@@ -889,37 +999,40 @@ export default function DashboardPage() {
 
             {searchError && <p className="mt-3 text-xs font-semibold text-red-400">{searchError}</p>}
 
-            <div className="mt-4">
-              <p className="mb-2 text-[10px] font-bold text-slate-400">MATCHING PLAYERS ({searchResults.length})</p>
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {searchResults.map((p, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      setPayoutSuccess('');
-                      setViewingPlayer(p);
-                      setProfileTab('details');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="flex items-center justify-between rounded-xl border border-white/10 bg-[#070709] p-3 text-left transition hover:border-emerald-400/60"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/20 font-gaming text-sm text-emerald-300">
-                        {(p.username || 'P')[0].toUpperCase()}
+            {searchQuery.trim() && (
+              <div className="mt-4">
+                <p className="mb-2 text-[10px] font-bold text-slate-400">MATCHING PLAYERS ({searchResults.length})</p>
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  {searchResults.map((p, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        setPayoutSuccess('');
+                        setViewingPlayer(p);
+                        setViewingPlayerRole(null);
+                        setProfileTab('details');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="flex items-center justify-between rounded-xl border border-white/10 bg-[#070709] p-3 text-left transition hover:border-emerald-400/60"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/20 font-gaming text-sm text-emerald-300">
+                          {(p.username || 'P')[0].toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-white">@{p.username}</p>
+                          <p className="text-[10px] text-slate-400">FF: {p.ffName || 'N/A'} • UID: {p.ffUid || 'N/A'}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-xs font-bold text-white">@{p.username}</p>
-                        <p className="text-[10px] text-slate-400">FF: {p.ffName || 'N/A'} • UID: {p.ffUid || 'N/A'}</p>
-                      </div>
-                    </div>
-                    <span className="rounded-lg bg-emerald-400/15 px-2.5 py-1 text-[10px] font-black text-emerald-300">
-                      PAY NOW →
-                    </span>
-                  </button>
-                ))}
+                      <span className="rounded-lg bg-emerald-400/15 px-2.5 py-1 text-[10px] font-black text-emerald-300">
+                        PAY NOW →
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
 
@@ -933,7 +1046,7 @@ export default function DashboardPage() {
                   👑 OPTION 2: BOOYA TEAM ALLOT & PERMISSION MANAGER
                 </h2>
                 <p className="text-[11px] text-slate-400">
-                  Sirf aapke liye: kisi bhi member ko team mein allot karein, unke kaam (permissions) set karein, ya unallot karein
+                  Jitne kaam chahein tick karein • Neeche kisi bhi role tag par click karke ON/OFF karein ya member ki profile dekhein
                 </p>
               </div>
             </div>
@@ -942,7 +1055,6 @@ export default function DashboardPage() {
               {teamErr && <div className="rounded-xl bg-red-500/15 p-2.5 text-red-300">{teamErr}</div>}
               {teamMsg && <div className="rounded-xl bg-emerald-500/15 p-2.5 text-emerald-300">{teamMsg}</div>}
 
-              
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block font-bold text-slate-300">Player Username (@username) *</label>
@@ -960,60 +1072,27 @@ export default function DashboardPage() {
                     type="text"
                     value={assignForm.roleTitle}
                     onChange={(e) => setAssignForm({ ...assignForm, roleTitle: e.target.value })}
-                    placeholder="e.g., Community Mod / Tournament Host"
+                    placeholder="e.g., Community Manager / Social Promoter"
                     className="w-full rounded-xl border border-white/15 bg-[#070709] px-3.5 py-2.5 text-white outline-none focus:border-amber-400"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
-                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#070709] p-2.5 font-bold text-slate-200">
-                  <input
-                    type="checkbox"
-                    checked={assignForm.canHostTournaments}
-                    onChange={(e) => setAssignForm({ ...assignForm, canHostTournaments: e.target.checked })}
-                    className="accent-amber-400"
-                  />
-                  <span>⚔️ Host Matches</span>
-                </label>
-
-                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#070709] p-2.5 font-bold text-slate-200">
-                  <input
-                    type="checkbox"
-                    checked={assignForm.canManagePayouts}
-                    onChange={(e) => setAssignForm({ ...assignForm, canManagePayouts: e.target.checked })}
-                    className="accent-emerald-400"
-                  />
-                  <span>🛡️ Panel & Payouts</span>
-                </label>
-
-                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#070709] p-2.5 font-bold text-slate-200">
-                  <input
-                    type="checkbox"
-                    checked={assignForm.canManageEvents}
-                    onChange={(e) => setAssignForm({ ...assignForm, canManageEvents: e.target.checked })}
-                    className="accent-amber-400"
-                  />
-                  <span>🎞️ Event Slides</span>
-                </label>
-
-                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#070709] p-2.5 font-bold text-slate-200">
-                  <input
-                    type="checkbox"
-                    checked={assignForm.canManageCommunity}
-                    onChange={(e) => setAssignForm({ ...assignForm, canManageCommunity: e.target.checked })}
-                    className="accent-amber-400"
-                  />
-                  <span>📢 Community</span>
-                </label>
-                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#070709] p-2.5 font-bold text-slate-200">
-                  <input type="checkbox" checked={Boolean(assignForm.canSolveQueries)} onChange={(e) => setAssignForm({ ...assignForm, canSolveQueries: e.target.checked })} className="accent-sky-400" />
-                  <span>💬 Query Solver</span>
-                </label>
-                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#070709] p-2.5 font-bold text-slate-200">
-                  <input type="checkbox" checked={Boolean(assignForm.isSocialPromoter)} onChange={(e) => setAssignForm({ ...assignForm, isSocialPromoter: e.target.checked })} className="accent-pink-400" />
-                  <span>📣 Social Promoter</span>
-                </label>
+              <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-3">
+                {ROLE_PERMISSIONS.map((perm) => (
+                  <label
+                    key={perm.key}
+                    className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#070709] p-2.5 font-bold text-slate-200 hover:border-amber-400/40"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={Boolean(assignForm[perm.key])}
+                      onChange={(e) => setAssignForm({ ...assignForm, [perm.key]: e.target.checked })}
+                      className="accent-amber-400"
+                    />
+                    <span>{perm.label}</span>
+                  </label>
+                ))}
               </div>
 
               <button
@@ -1024,7 +1103,7 @@ export default function DashboardPage() {
               </button>
             </form>
 
-            {/* Allotted Members List */}
+            {/* Allotted Members List with ALL 6 Interactive Role Buttons & Direct Profile Link */}
             <div className="mt-6 space-y-3">
               <p className="text-[11px] font-black text-amber-300">
                 ALLOTTED TEAM MEMBERS ({teamMembers.length})
@@ -1038,12 +1117,18 @@ export default function DashboardPage() {
                 teamMembers.map((member) => (
                   <div key={member.username} className="rounded-xl border border-white/15 bg-[#070709] p-3.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-gaming text-sm text-white">
-                        @{member.username}{' '}
-                        <span className="ml-1 rounded bg-amber-400/15 px-2 py-0.5 font-sans text-[10px] font-bold text-amber-300">
-                          {member.roleTitle}
+                      <button
+                        type="button"
+                        onClick={() => handleInspectTeamMember(member)}
+                        className="flex items-center gap-2 text-left hover:opacity-85"
+                      >
+                        <span className="font-gaming text-base text-white underline decoration-amber-400/60 underline-offset-4">
+                          @{member.username}
                         </span>
-                      </p>
+                        <span className="rounded bg-amber-400/15 px-2 py-0.5 font-sans text-[10px] font-bold text-amber-300">
+                          {member.roleTitle} • VIEW PROFILE ↗
+                        </span>
+                      </button>
 
                       <button
                         type="button"
@@ -1054,54 +1139,28 @@ export default function DashboardPage() {
                       </button>
                     </div>
 
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleTogglePermission(member, 'canHostTournaments')}
-                        className={`rounded-lg px-2.5 py-1 text-[10px] font-bold ${
-                          member.canHostTournaments
-                            ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
-                            : 'border border-white/10 bg-white/5 text-slate-500'
-                        }`}
-                      >
-                        {member.canHostTournaments ? '✓ Host Matches ON' : '✕ Host Matches OFF'}
-                      </button>
+                    <p className="mt-1.5 text-[10px] text-slate-400">
+                      Tap any of the 6 roles below to turn ON or OFF individually:
+                    </p>
 
-                      <button
-                        type="button"
-                        onClick={() => handleTogglePermission(member, 'canManagePayouts')}
-                        className={`rounded-lg px-2.5 py-1 text-[10px] font-bold ${
-                          member.canManagePayouts
-                            ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
-                            : 'border border-white/10 bg-white/5 text-slate-500'
-                        }`}
-                      >
-                        {member.canManagePayouts ? '✓ Panel & Payouts ON' : '✕ Panel & Payouts OFF'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleTogglePermission(member, 'canManageEvents')}
-                        className={`rounded-lg px-2.5 py-1 text-[10px] font-bold ${
-                          member.canManageEvents
-                            ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
-                            : 'border border-white/10 bg-white/5 text-slate-500'
-                        }`}
-                      >
-                        {member.canManageEvents ? '✓ Event Slides ON' : '✕ Event Slides OFF'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleTogglePermission(member, 'canManageCommunity')}
-                        className={`rounded-lg px-2.5 py-1 text-[10px] font-bold ${
-                          member.canManageCommunity
-                            ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
-                            : 'border border-white/10 bg-white/5 text-slate-500'
-                        }`}
-                      >
-                        {member.canManageCommunity ? '✓ Community ON' : '✕ Community OFF'}
-                      </button>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {ROLE_PERMISSIONS.map((perm) => {
+                        const isActive = Boolean(member[perm.key]);
+                        return (
+                          <button
+                            key={perm.key}
+                            type="button"
+                            onClick={() => handleTogglePermission(member, perm.key)}
+                            className={`rounded-lg px-2.5 py-1 text-[10px] font-bold transition active:scale-95 ${
+                              isActive
+                                ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30'
+                                : 'border border-white/10 bg-white/5 text-slate-400 hover:border-white/25'
+                            }`}
+                          >
+                            {isActive ? `✓ ${perm.label} ON` : `✕ ${perm.label} OFF`}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 ))
@@ -1109,8 +1168,16 @@ export default function DashboardPage() {
             </div>
           </div>
         )}
-      
-        {!isInspectingOther && (isMainDeveloper() || Boolean(myTeamRole)) && (<div className="mt-6 flex items-center justify-between rounded-2xl border border-amber-400/40 bg-[#111115] px-5 py-4 shadow-lg"><span className="font-gaming text-base text-amber-300">👥 TOTAL REGISTERED SIGN-UPS ON BOOYAREWARDS</span><span className="font-gaming text-2xl text-emerald-400">{totalSignups}</span></div>)}
+
+        {/* 5. TOTAL REGISTERED SIGN-UPS BAR */}
+        {!isInspectingOther && (isMainDeveloper() || Boolean(myTeamRole)) && (
+          <div className="mt-6 flex items-center justify-between rounded-2xl border border-amber-400/40 bg-[#111115] px-5 py-4 shadow-lg">
+            <span className="font-gaming text-base text-amber-300">
+              👥 TOTAL REGISTERED SIGN-UPS ON BOOYAREWARDS
+            </span>
+            <span className="font-gaming text-2xl text-emerald-400">{totalSignups}</span>
+          </div>
+        )}
       </div>
     </div>
   );
