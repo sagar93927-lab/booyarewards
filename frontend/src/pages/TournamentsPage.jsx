@@ -39,7 +39,15 @@ const ENTRY_TIERS = [
 ];
 
 const ADMIN_UPI_ID = 'sagar93927@fam';
-const API_BASE = ['https://', 'booyarewards-api', '.onrender.com'].join('');
+const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
+const API_BASE = 'https://onrender.com';
+
+const sbHeaders = {
+  apikey: SUPABASE_KEY,
+  Authorization: `Bearer ${SUPABASE_KEY}`,
+  'Content-Type': 'application/json',
+};
 
 export default function TournamentsPage() {
   const navigate = useNavigate();
@@ -89,26 +97,36 @@ export default function TournamentsPage() {
 
   const fetchAllData = async () => {
     try {
-      const [tRes, eRes, teamRes] = await Promise.all([
-        fetch(`${API_BASE}/api/v1/tournaments`),
-        fetch(`${API_BASE}/api/v1/events`),
-        fetch(`${API_BASE}/api/v1/team`),
+      const [tRes, eRes] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/tournaments?select=*&order=id.desc`, { headers: sbHeaders }),
+        fetch(`${SUPABASE_URL}/rest/v1/events?select=*&order=id.desc`, { headers: sbHeaders }),
       ]);
-      const tData = await tRes.json();
-      if (tRes.ok && Array.isArray(tData.tournaments)) setTournaments(tData.tournaments);
 
-      const eData = await eRes.json();
-      if (eRes.ok && Array.isArray(eData.events)) setEvents(eData.events);
+      if (tRes.ok) {
+        const tRows = await tRes.json();
+        if (Array.isArray(tRows)) setTournaments(tRows);
+      }
 
-      const teamData = await teamRes.json();
-      if (teamRes.ok && Array.isArray(teamData.team) && currentUser) {
-        const found = teamData.team.find(
-          (m) => m.username?.toLowerCase() === currentUser.username?.toLowerCase()
-        );
-        setMyTeamRole(found || null);
+      if (eRes.ok) {
+        const eRows = await eRes.json();
+        if (Array.isArray(eRows)) setEvents(eRows);
+      }
+
+      if (currentUser) {
+        fetch(`${API_BASE}/api/v1/team`)
+          .then((r) => r.json())
+          .then((teamData) => {
+            if (Array.isArray(teamData.team)) {
+              const found = teamData.team.find(
+                (m) => m.username?.toLowerCase() === currentUser.username?.toLowerCase()
+              );
+              setMyTeamRole(found || null);
+            }
+          })
+          .catch(() => {});
       }
     } catch (err) {
-      console.error('Arena load error:', err);
+      console.error('Supabase load error:', err);
     } finally {
       setLoading(false);
     }
@@ -142,16 +160,16 @@ export default function TournamentsPage() {
       return;
     }
     const newEv = {
-      id: Math.floor(Date.now() / 1000),
+      id: Date.now(),
       title: eventForm.title.trim() || 'BOOYAREWARDS SPECIAL EVENT',
       subtitle: eventForm.subtitle.trim(),
       tag: eventForm.tag.trim() || 'LIVE EVENT 🔥',
       image: eventForm.image,
     };
     try {
-      const res = await fetch(`${API_BASE}/api/v1/events`, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/events`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: sbHeaders,
         body: JSON.stringify(newEv),
       });
       if (res.ok) {
@@ -159,6 +177,8 @@ export default function TournamentsPage() {
         setCurrentSlide(0);
         setEventForm({ title: '', subtitle: '', tag: 'MEGA EVENT 🔥', image: '' });
         setIsEventModalOpen(false);
+      } else {
+        setEventError('Event upload failed.');
       }
     } catch {
       setEventError('Event upload failed.');
@@ -167,7 +187,10 @@ export default function TournamentsPage() {
 
   const handleDeleteEvent = async (evId) => {
     try {
-      const res = await fetch(`${API_BASE}/api/v1/events/${evId}`, { method: 'DELETE' });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/events?id=eq.${evId}`, {
+        method: 'DELETE',
+        headers: sbHeaders,
+      });
       if (res.ok) {
         setEvents((prev) => prev.filter((item) => item.id !== evId));
         setCurrentSlide(0);
@@ -193,7 +216,10 @@ export default function TournamentsPage() {
 
   const handleDeleteTournament = async (tId) => {
     try {
-      const res = await fetch(`${API_BASE}/api/v1/tournaments/${tId}`, { method: 'DELETE' });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/tournaments?id=eq.${tId}`, {
+        method: 'DELETE',
+        headers: sbHeaders,
+      });
       if (res.ok) setTournaments((prev) => prev.filter((item) => item.id !== tId));
     } catch (err) {
       console.error(err);
@@ -217,8 +243,44 @@ export default function TournamentsPage() {
   };
 
   const finalizeJoin = async (tId) => {
+    const target = tournaments.find((item) => item.id === tId);
+    if (!target) return;
+
+    const playerCard = {
+      username: currentUser.username,
+      fullName: currentUser.fullName || currentUser.username,
+      ffName: currentUser.ffName || '',
+      ffUid: currentUser.ffUid || '',
+      dpPreview: currentUser.dpPreview || '',
+      bio: currentUser.bio || '',
+      instaLink: currentUser.instaLink || '',
+      level: currentUser.level || 1,
+      wins: currentUser.wins || 0,
+      matches: currentUser.matches || 0,
+      upiId: currentUser.upiId || '',
+      qrPreview: currentUser.qrPreview || '',
+      phone: currentUser.phone || '',
+    };
+
+    const existingJoined = Array.isArray(target.joinedPlayers) ? target.joinedPlayers : [];
+    const updatedJoined = existingJoined.some((p) => p.username === playerCard.username)
+      ? existingJoined
+      : [...existingJoined, playerCard];
+
     try {
-      const res = await fetch(`${API_BASE}/api/v1/tournaments/join`, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/tournaments?id=eq.${tId}`, {
+        method: 'PATCH',
+        headers: sbHeaders,
+        body: JSON.stringify({ joinedPlayers: updatedJoined }),
+      });
+
+      if (res.ok) {
+        setTournaments((prev) =>
+          prev.map((item) => (item.id === tId ? { ...item, joinedPlayers: updatedJoined } : item))
+        );
+      }
+
+      fetch(`${API_BASE}/api/v1/tournaments/join`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -226,13 +288,7 @@ export default function TournamentsPage() {
           username: currentUser.username,
           email: currentUser.email,
         }),
-      });
-      const data = await res.json();
-      if (res.ok && data.joinedPlayers) {
-        setTournaments((prev) =>
-          prev.map((item) => (item.id === tId ? { ...item, joinedPlayers: data.joinedPlayers } : item))
-        );
-      }
+      }).catch(() => {});
     } catch (err) {
       console.error(err);
     } finally {
@@ -242,7 +298,11 @@ export default function TournamentsPage() {
 
   const handleEndTournament = async (tId) => {
     try {
-      const res = await fetch(`${API_BASE}/api/v1/tournaments/${tId}/end`, { method: 'POST' });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/tournaments?id=eq.${tId}`, {
+        method: 'PATCH',
+        headers: sbHeaders,
+        body: JSON.stringify({ status: 'ENDED' }),
+      });
       if (res.ok) {
         setTournaments((prev) =>
           prev.map((item) => (item.id === tId ? { ...item, status: 'ENDED' } : item))
@@ -360,7 +420,7 @@ export default function TournamentsPage() {
               <Trophy className="h-3.5 w-3.5" /> OFFICIAL BATTLEGROUND ARENA ⚔️
             </div>
             <h1 className="font-gaming mt-1 text-2xl text-white sm:text-3xl">FREE FIRE TOURNAMENTS</h1>
-            <p className="text-[11px] text-slate-400">Live & Finished Matches • Tap any joined player to view Profile</p>
+            <p className="text-[11px] text-slate-400">Instant Supabase Cloud Sync • Tap any joined player to view Profile</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -470,7 +530,7 @@ export default function TournamentsPage() {
 
           {loading ? (
             <div className="rounded-2xl border border-white/10 bg-[#0A0A0D] p-10 text-center text-xs text-slate-400">
-              Loading matches from Cloud MongoDB...
+              Loading matches from Supabase Cloud...
             </div>
           ) : filteredMatches.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-white/15 bg-[#0A0A0D] p-8 text-center sm:p-12">
@@ -482,7 +542,7 @@ export default function TournamentsPage() {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredMatches.map((t) => {
-                const joinedList = t.joinedPlayers || [];
+                const joinedList = Array.isArray(t.joinedPlayers) ? t.joinedPlayers : [];
                 const isJoined = currentUser ? joinedList.some((p) => p.username === currentUser.username) : false;
                 const isFull = joinedList.length >= (t.maxSlots || 48);
                 const unlockInfo = getRoomUnlockStatus(t.matchTimestamp);
