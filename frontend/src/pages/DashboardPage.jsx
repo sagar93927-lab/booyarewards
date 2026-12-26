@@ -74,11 +74,7 @@ export default function DashboardPage() {
   const [myTeamRole, setMyTeamRole] = useState(null);
   const [assignForm, setAssignForm] = useState({
     username: '',
-    roleTitle: 'Match Host',
-    canHostTournaments: true,
-    canManagePayouts: false,
-    canManageEvents: false,
-    canManageCommunity: false,
+    roleTitle: 'Host & Live Match Creator', canHostTournaments: true, canManagePayouts: false, canManageEvents: false, canManageCommunity: false, canSolveQueries: false, isSocialPromoter: false,
   });
   const [teamMsg, setTeamMsg] = useState('');
   const [teamErr, setTeamErr] = useState('');
@@ -185,11 +181,7 @@ export default function DashboardPage() {
       setTeamMsg(`@${data.member.username} ko BOOYA Team mein allot kar diya gaya! ✓`);
       setAssignForm({
         username: '',
-        roleTitle: 'Match Host',
-        canHostTournaments: true,
-        canManagePayouts: false,
-        canManageEvents: false,
-        canManageCommunity: false,
+        roleTitle: 'Host & Live Match Creator', canHostTournaments: true, canManagePayouts: false, canManageEvents: false, canManageCommunity: false, canSolveQueries: false, isSocialPromoter: false,
       });
       fetchTeamRoles(); fetch(API_BASE + "/api/v1/users/count").then(r => r.json()).then(d => { if (typeof d.totalUsers === "number") setTotalSignups(d.totalUsers); }).catch(() => {});
     } catch {
@@ -507,7 +499,7 @@ export default function DashboardPage() {
                       </span>
                     ) : !isInspectingOther && myTeamRole ? (
                       <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-black text-emerald-300">
-                        <ShieldCheck className="h-3 w-3" /> {myTeamRole.roleTitle.toUpperCase()}
+                        <ShieldCheck className="h-3 w-3" /> BOOYA TEAM • {myTeamRole.roleTitle.toUpperCase()}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-black text-amber-300">
@@ -600,7 +592,41 @@ export default function DashboardPage() {
                   </div>
                 )}
 
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-wrap gap-1.5 pb-1">
+                {[
+                  { label: '⚔️ Host & Live Match Creator', title: 'Host & Live Match Creator', host: true, pay: false, ev: false, comm: false, qry: false, promo: false },
+                  { label: '🛡️ Panel & Payout Manager', title: 'Panel & Payout Manager', host: false, pay: true, ev: false, comm: false, qry: false, promo: false },
+                  { label: '📢 Community Manager', title: 'Community Manager', host: false, pay: false, ev: false, comm: true, qry: false, promo: false },
+                  { label: '💬 Query Solver', title: 'Query Solver', host: false, pay: false, ev: false, comm: false, qry: true, promo: false },
+                  { label: '🎞️ Event Manager', title: 'Event Manager', host: false, pay: false, ev: true, comm: false, qry: false, promo: false },
+                  { label: '📣 Social Promoter', title: 'Social Promoter', host: false, pay: false, ev: false, comm: false, qry: false, promo: true },
+                ].map((p) => (
+                  <button
+                    key={p.title}
+                    type="button"
+                    onClick={() =>
+                      setAssignForm((prev) => ({
+                        ...prev,
+                        roleTitle: p.title,
+                        canHostTournaments: p.host,
+                        canManagePayouts: p.pay,
+                        canManageEvents: p.ev,
+                        canManageCommunity: p.comm,
+                        canSolveQueries: p.qry,
+                        isSocialPromoter: p.promo,
+                      }))
+                    }
+                    className={`rounded-lg border px-2.5 py-1 text-[10px] font-black transition ${
+                      assignForm.roleTitle === p.title
+                        ? 'border-amber-400 bg-amber-400 text-black'
+                        : 'border-white/15 bg-[#070709] text-slate-300 hover:border-amber-400/50'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-[11px] font-bold text-slate-300">Full Name</label>
                     <input
@@ -946,6 +972,40 @@ export default function DashboardPage() {
               {teamErr && <div className="rounded-xl bg-red-500/15 p-2.5 text-red-300">{teamErr}</div>}
               {teamMsg && <div className="rounded-xl bg-emerald-500/15 p-2.5 text-emerald-300">{teamMsg}</div>}
 
+              <div className="flex flex-wrap gap-1.5 pb-1">
+                {[
+                  { label: '⚔️ Host & Live Match Creator', title: 'Host & Live Match Creator', host: true, pay: false, ev: false, comm: false, qry: false, promo: false },
+                  { label: '🛡️ Panel & Payout Manager', title: 'Panel & Payout Manager', host: false, pay: true, ev: false, comm: false, qry: false, promo: false },
+                  { label: '📢 Community Manager', title: 'Community Manager', host: false, pay: false, ev: false, comm: true, qry: false, promo: false },
+                  { label: '💬 Query Solver', title: 'Query Solver', host: false, pay: false, ev: false, comm: false, qry: true, promo: false },
+                  { label: '🎞️ Event Manager', title: 'Event Manager', host: false, pay: false, ev: true, comm: false, qry: false, promo: false },
+                  { label: '📣 Social Promoter', title: 'Social Promoter', host: false, pay: false, ev: false, comm: false, qry: false, promo: true },
+                ].map((p) => (
+                  <button
+                    key={p.title}
+                    type="button"
+                    onClick={() =>
+                      setAssignForm((prev) => ({
+                        ...prev,
+                        roleTitle: p.title,
+                        canHostTournaments: p.host,
+                        canManagePayouts: p.pay,
+                        canManageEvents: p.ev,
+                        canManageCommunity: p.comm,
+                        canSolveQueries: p.qry,
+                        isSocialPromoter: p.promo,
+                      }))
+                    }
+                    className={`rounded-lg border px-2.5 py-1 text-[10px] font-black transition ${
+                      assignForm.roleTitle === p.title
+                        ? 'border-amber-400 bg-amber-400 text-black'
+                        : 'border-white/15 bg-[#070709] text-slate-300 hover:border-amber-400/50'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block font-bold text-slate-300">Player Username (@username) *</label>
@@ -987,7 +1047,7 @@ export default function DashboardPage() {
                     onChange={(e) => setAssignForm({ ...assignForm, canManagePayouts: e.target.checked })}
                     className="accent-emerald-400"
                   />
-                  <span>💸 Send Payouts</span>
+                  <span>🛡️ Panel & Payouts</span>
                 </label>
 
                 <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#070709] p-2.5 font-bold text-slate-200">
@@ -1008,6 +1068,14 @@ export default function DashboardPage() {
                     className="accent-amber-400"
                   />
                   <span>📢 Community</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#070709] p-2.5 font-bold text-slate-200">
+                  <input type="checkbox" checked={Boolean(assignForm.canSolveQueries)} onChange={(e) => setAssignForm({ ...assignForm, canSolveQueries: e.target.checked })} className="accent-sky-400" />
+                  <span>💬 Query Solver</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#070709] p-2.5 font-bold text-slate-200">
+                  <input type="checkbox" checked={Boolean(assignForm.isSocialPromoter)} onChange={(e) => setAssignForm({ ...assignForm, isSocialPromoter: e.target.checked })} className="accent-pink-400" />
+                  <span>📣 Social Promoter</span>
                 </label>
               </div>
 
@@ -1071,7 +1139,7 @@ export default function DashboardPage() {
                             : 'border border-white/10 bg-white/5 text-slate-500'
                         }`}
                       >
-                        {member.canManagePayouts ? '✓ Send Payouts ON' : '✕ Send Payouts OFF'}
+                        {member.canManagePayouts ? '✓ Panel & Payouts ON' : '✕ Panel & Payouts OFF'}
                       </button>
 
                       <button

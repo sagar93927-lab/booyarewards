@@ -503,9 +503,7 @@ export default function TournamentsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {isTeamOrAdmin() && (
-              <button
-                onClick={() => setIsAuditPanelOpen(true)}
+            {canManagePayouts() && (<button onClick={() => setIsAuditPanelOpen(true)}
                 className="flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3.5 py-3 text-xs font-black text-emerald-300 hover:bg-emerald-500/25 active:scale-95"
               >
                 <ClipboardCheck className="h-4 w-4" />
@@ -928,10 +926,7 @@ export default function TournamentsPage() {
                           <span className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-black text-emerald-300">
                             PAID ({p.paidAmount || detailTournament.entryFee}) ✓
                           </span>
-                          {isTeamOrAdmin() && (
-                            <button
-                              type="button"
-                              onClick={() => handleRemovePlayerFromTournament(detailTournament.id, p.username)}
+                          {canManagePayouts() && (<button type="button" onClick={() => handleRemovePlayerFromTournament(detailTournament.id, p.username)}
                               className="flex items-center gap-1 rounded-lg bg-red-500/20 px-2.5 py-1 text-[10px] font-black text-red-400 hover:bg-red-500/35"
                             >
                               <UserMinus className="h-3.5 w-3.5" /> REMOVE
@@ -949,7 +944,7 @@ export default function TournamentsPage() {
       )}
 
       {/* TEAM & ADMIN PAYMENT + PLAYER AUDIT PANEL */}
-      {isAuditPanelOpen && isTeamOrAdmin() && (
+      {isAuditPanelOpen && canManagePayouts() && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
           <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-emerald-400/50 bg-[#0B0D17] p-5 text-white shadow-2xl sm:p-6">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
