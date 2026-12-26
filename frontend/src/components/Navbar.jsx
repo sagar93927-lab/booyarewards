@@ -3,9 +3,7 @@ import { useLocation, Link, NavLink } from 'react-router-dom';
 import {
   Trophy,
   User,
-  Home,
-  Crosshair,
-  MessageSquare,
+  Crosshair, Trophy as RankTrophy, MessageSquare,
   HelpCircle,
 } from 'lucide-react';
 
@@ -130,6 +128,18 @@ export default function Navbar() {
                 )}
               </span>
             </NavLink>
+
+          <NavLink
+            to="/leaderboards"
+            className={({ isActive }) =>
+              `flex flex-col items-center py-1.5 text-[10px] font-bold ${
+                isActive ? 'text-amber-400' : 'text-slate-400'
+              }`
+            }
+          >
+            <Trophy className="h-4 w-4" />
+            <span>Ranks</span>
+          </NavLink>
             <NavLink
               to="/leaderboards"
               className={({ isActive }) =>
@@ -185,17 +195,6 @@ export default function Navbar() {
 
       <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/15 bg-[#070709]/98 py-1 backdrop-blur-xl md:hidden">
         <div className="grid grid-cols-5">
-          <NavLink to={savedUser ? "/tournaments" : "/"}
-            className={({ isActive }) =>
-              `flex flex-col items-center py-1.5 text-[10px] font-bold ${
-                isActive ? 'text-amber-400' : 'text-slate-400'
-              }`
-            }
-          >
-            <Home className="h-4 w-4" />
-            <span>Home</span>
-          </NavLink>
-
           <NavLink
             to="/tournaments"
             className={({ isActive }) =>
@@ -233,6 +232,18 @@ export default function Navbar() {
             {hasUnreadDm && !isQuerySolver && (
               <span className="absolute right-4 top-1 h-2 w-2 rounded-full bg-red-500 animate-ping" />
             )}
+          </NavLink>
+
+          <NavLink
+            to="/leaderboards"
+            className={({ isActive }) =>
+              `flex flex-col items-center py-1.5 text-[10px] font-bold ${
+                isActive ? 'text-amber-400' : 'text-slate-400'
+              }`
+            }
+          >
+            <Trophy className="h-4 w-4" />
+            <span>Ranks</span>
           </NavLink>
 
           <NavLink
