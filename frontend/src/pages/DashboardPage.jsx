@@ -486,30 +486,29 @@ export default function DashboardPage() {
     if (!file) return;
     const reader = new FileReader();
     reader.onloadend = async () => {
-      const base64Img = reader.result;
-      const updated = { ...user, dpPreview: base64Img };
-      setUser(updated);
-      localStorage.setItem('booyarewards_user', JSON.stringify(updated));
-
-      try {
-        const res = await fetch(`${API_BASE}/api/v1/user/update-profile`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: user.username,
-            email: user.email,
-            dpPreview: base64Img,
-          }),
-        });
-        const data = await res.json();
-        if (res.ok && data.user) {
-          const synced = { ...data.user, isLoggedIn: true };
-          setUser(synced);
-          localStorage.setItem('booyarewards_user', JSON.stringify(synced));
+      const img = new Image();
+      img.onload = async () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 320;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const base64Img = canvas.toDataURL('image/jpeg', 0.78);
+        const updated = { ...user, dpPreview: base64Img };
+        setUser(updated);
+        localStorage.setItem('booyarewards_user', JSON.stringify(updated));
+        try {
+          await fetch(`${SB_URL}/rest/v1/users?username=eq.${encodeURIComponent(user.username)}`, {
+            method: 'PATCH',
+            headers: SB_HEADERS,
+            body: JSON.stringify({ dpPreview: base64Img }),
+          });
+        } catch (err) {
+          console.error(err);
         }
-      } catch (err) {
-        console.error(err);
-      }
+      };
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };
@@ -524,39 +523,45 @@ export default function DashboardPage() {
       return;
     }
 
+    const updatePayload = {
+      fullName: editForm.fullName.trim() || user.fullName,
+      bio: editForm.bio.trim(),
+      instaLink: editForm.instaLink.trim(),
+      phone: editForm.phone.trim(),
+      ffName: editForm.ffName.trim(),
+      ffUid: editForm.ffUid.trim(),
+      upiId: editForm.upiId.trim(),
+    };
+
+    if (editForm.newEmail && editForm.newEmail.trim()) {
+      updatePayload.email = editForm.newEmail.trim().toLowerCase();
+    }
+    if (editForm.newPassword && editForm.newPassword.trim()) {
+      updatePayload.password = editForm.newPassword.trim();
+    }
+
     try {
-      const res = await fetch(`${API_BASE}/api/v1/user/update-profile`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: user.username,
-          email: user.email,
-          newEmail: editForm.newEmail,
-          newPassword: editForm.newPassword,
-          fullName: editForm.fullName,
-          bio: editForm.bio,
-          instaLink: editForm.instaLink,
-          phone: editForm.phone,
-          ffName: editForm.ffName,
-          ffUid: editForm.ffUid,
-          upiId: editForm.upiId,
-        }),
+      const res = await fetch(`${SB_URL}/rest/v1/users?username=eq.${encodeURIComponent(user.username)}`, {
+        method: 'PATCH',
+        headers: SB_HEADERS,
+        body: JSON.stringify(updatePayload),
       });
-      const data = await res.json();
       if (!res.ok) {
-        setSaveProfileErr(data.detail || 'Profile update failed.');
+        const errT = await res.text();
+        setSaveProfileErr(`Update failed: ${errT}`);
         return;
       }
-      if (data.user) {
-        const synced = { ...data.user, isLoggedIn: true };
-        setUser(synced);
-        localStorage.setItem('booyarewards_user', JSON.stringify(synced));
-        setIsEditingProfile(false);
-        setSaveProfileMsg('Profile, Email & Password saved in Cloud! ✓');
-        setTimeout(() => setSaveProfileMsg(''), 3500);
-      }
+      const rows = await res.json();
+      const freshUser = Array.isArray(rows) && rows[0] ? rows[0] : { ...user, ...updatePayload };
+      const synced = { ...user, ...freshUser, isLoggedIn: true };
+      delete synced.password;
+      setUser(synced);
+      localStorage.setItem('booyarewards_user', JSON.stringify(synced));
+      setIsEditingProfile(false);
+      setSaveProfileMsg('Profile, Email, Password & UPI ID saved in Cloud! ✓');
+      setTimeout(() => setSaveProfileMsg(''), 3500);
     } catch {
-      setSaveProfileErr('Backend server se connect nahi ho pa raha! 20 second baad try karein.');
+      setSaveProfileErr('Internet connection check karein aur dobara Save dabayein.');
     }
   };
 
