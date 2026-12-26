@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { useLocation, Link, NavLink } from 'react-router-dom';
 import {
   Trophy,
@@ -5,10 +6,15 @@ import {
   Home,
   Crosshair,
   MessageSquare,
+  HelpCircle,
 } from 'lucide-react';
+
+const SB_URL = 'https://mpunhsycpsawxgznwnjh.supabase.co';
+const SB_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
 
 export default function Navbar() {
   const location = useLocation();
+  const [isQuerySolver, setIsQuerySolver] = useState(false);
 
   const savedUser = (() => {
     try {
@@ -21,7 +27,7 @@ export default function Navbar() {
 
   const isDeveloper = () => {
     if (!savedUser) return false;
-    const devUsernames = ['admin', 'sagar', 'sagar_ff', 'sagar kumar'];
+    const devUsernames = ['admin', 'sagar', 'sagar_ff', 'sagar kumar', 'ₜᵍʳgtk_모✓'];
     const devEmails = ['sagar93927@gmail.com', 'admin@booyarewards.in'];
     return (
       devUsernames.includes(savedUser.username?.toLowerCase()) ||
@@ -29,12 +35,36 @@ export default function Navbar() {
     );
   };
 
-  // Hide Navbar completely on Landing Page ('/') and Login/Sign Up Page ('/auth')
+  useEffect(() => {
+    if (!savedUser) {
+      setIsQuerySolver(false);
+      return;
+    }
+    if (isDeveloper()) {
+      setIsQuerySolver(true);
+      return;
+    }
+    fetch(`${SB_URL}/rest/v1/team_roles?select=*&username=ilike.${encodeURIComponent(savedUser.username)}`, {
+      headers: {
+        apikey: SB_KEY,
+        Authorization: `Bearer ${SB_KEY}`,
+      },
+    })
+      .then((r) => r.json())
+      .then((rows) => {
+        if (Array.isArray(rows) && rows[0]?.canSolveQueries) {
+          setIsQuerySolver(true);
+        } else {
+          setIsQuerySolver(false);
+        }
+      })
+      .catch(() => {});
+  }, [savedUser?.username]);
+
   if (location.pathname === '/' || location.pathname === '/auth') {
     return null;
   }
 
-  // Calculate real total earnings from payoutHistory (0 for new users)
   const totalEarnings = (() => {
     if (!savedUser) return '₹0';
     const history = savedUser.payoutHistory || [];
@@ -44,6 +74,9 @@ export default function Navbar() {
     }, 0);
     return `₹${sum}`;
   })();
+
+  const supportTabLabel = isQuerySolver ? 'QUERIES 💬' : 'DOUBT 💬';
+  const mobileSupportLabel = isQuerySolver ? 'Queries' : 'Doubt';
 
   return (
     <>
@@ -61,7 +94,7 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Links */}
+          {/* Desktop Links: Arena -> Community -> Queries/Doubt -> Ranks -> My Profile */}
           <nav className="hidden items-center gap-6 md:flex text-xs font-bold">
             <NavLink
               to="/tournaments"
@@ -78,6 +111,14 @@ export default function Navbar() {
               }
             >
               COMMUNITY 📢
+            </NavLink>
+            <NavLink
+              to="/queries"
+              className={({ isActive }) =>
+                isActive ? 'text-amber-400' : 'text-slate-300 hover:text-white'
+              }
+            >
+              {supportTabLabel}
             </NavLink>
             <NavLink
               to="/leaderboards"
@@ -97,7 +138,7 @@ export default function Navbar() {
             </NavLink>
           </nav>
 
-          {/* User Quick Info (Calculated Earnings instead of Wallet) */}
+          {/* User Quick Info */}
           <div className="flex items-center gap-2.5">
             <Link
               to="/dashboard"
@@ -135,7 +176,7 @@ export default function Navbar() {
 
       {/* MOBILE APP FIXED BOTTOM NAV BAR */}
       <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/15 bg-[#070709]/98 py-1 backdrop-blur-xl md:hidden">
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           <NavLink
             to="/"
             className={({ isActive }) =>
@@ -170,6 +211,18 @@ export default function Navbar() {
           >
             <MessageSquare className="h-4 w-4" />
             <span>Community</span>
+          </NavLink>
+
+          <NavLink
+            to="/queries"
+            className={({ isActive }) =>
+              `flex flex-col items-center py-1.5 text-[10px] font-bold ${
+                isActive ? 'text-amber-400' : 'text-slate-400'
+              }`
+            }
+          >
+            <HelpCircle className="h-4 w-4" />
+            <span>{mobileSupportLabel}</span>
           </NavLink>
 
           <NavLink

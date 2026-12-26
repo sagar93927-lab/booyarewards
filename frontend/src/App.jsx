@@ -7,6 +7,7 @@ import DashboardPage from './pages/DashboardPage';
 import TournamentsPage from './pages/TournamentsPage';
 import LeaderboardsPage from './pages/LeaderboardsPage';
 import CommunityPage from './pages/CommunityPage';
+import QueriesPage from './pages/QueriesPage';
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
             <Route path="/tournaments" element={<TournamentsPage />} />
             <Route path="/leaderboards" element={<LeaderboardsPage />} />
             <Route path="/community" element={<CommunityPage />} />
+            <Route path="/queries" element={<QueriesPage />} />
           </Routes>
         </main>
         <Footer />
