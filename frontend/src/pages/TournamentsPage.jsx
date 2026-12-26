@@ -39,7 +39,7 @@ const ENTRY_TIERS = [
 ];
 
 const ADMIN_UPI_ID = 'sagar93927@fam';
-const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_URL = 'https://mpunhsycpsawxgznwnjh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
 const API_BASE = 'https://onrender.com';
 

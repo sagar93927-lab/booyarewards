@@ -9,7 +9,8 @@ const CATEGORIES = [
   { id: 'maha_tandav', label: '5. 6v6 Maha Tandav (Double Cash Prize)' },
 ];
 
-const API_URL = ['https://', 'booyarewards-api', '.onrender.com'].join('');
+const SUPABASE_URL = 'https://mpunhsycpsawxgznwnjh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
 
 export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
   const [formData, setFormData] = useState({
@@ -41,13 +42,15 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const maxW = 180;
+        const maxW = 650;
         const scale = Math.min(1, maxW / img.width);
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        const compressed = canvas.toDataURL('image/jpeg', 0.55);
-        setFormData((prev) => ({ ...prev, thumbnailPreview: compressed }));
+        setFormData((prev) => ({
+          ...prev,
+          thumbnailPreview: canvas.toDataURL('image/jpeg', 0.72),
+        }));
       };
       img.src = reader.result;
     };
@@ -96,7 +99,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
     }
 
     const newTournament = {
-      id: Math.floor(Date.now() / 1000),
+      id: Date.now(),
       title: formData.title.toUpperCase(),
       game: formData.game,
       categoryKey: formData.category,
@@ -106,35 +109,46 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
       entryFee: `₹${formData.entryFee}`,
       winningReward: rewardText,
       startsIn: `${formData.matchDate} at ${formData.matchTime}`,
-      matchTimestamp: Number(new Date(formData.matchDate + "T" + formData.matchTime).getTime()) || 0,
+      matchTimestamp: Number(new Date(`${formData.matchDate}T${formData.matchTime}`).getTime()) || 0,
       roomPassword: formData.roomPassword,
       thumbnail: formData.thumbnailPreview || '',
       maxSlots: Math.max(2, Number(formData.maxSlots) || 48),
+      joinedPlayers: [],
+      status: 'ACTIVE',
       createdAt: new Date().toISOString(),
     };
 
     setPublishing(true);
     try {
-      await fetch(API_URL + "/").catch(() => {}); const res = await fetch(API_URL + "/api/v1/tournaments", {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/tournaments`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation',
+        },
         body: JSON.stringify(newTournament),
       });
-      const data = await res.json();
 
       if (!res.ok) {
-        setErrorMsg(data.detail ? JSON.stringify(data.detail) : 'MongoDB save failed.');
+        const errText = await res.text();
+        setErrorMsg(`Supabase Error: ${errText}`);
         setPublishing(false);
         return;
       }
 
-      const savedT = data.tournament || { ...newTournament, joinedPlayers: [], status: 'ACTIVE' };
-      setSuccessMsg('Tournament Saved in Cloud MongoDB! ✓');
+      const rows = await res.json();
+      const savedT = Array.isArray(rows) && rows[0] ? rows[0] : newTournament;
+
+      setSuccessMsg('Tournament Live in Supabase Cloud! ✓');
       setTimeout(() => {
         if (onCreated) onCreated(savedT);
         onClose();
-      }, 600);
-    } catch { const fallbackT = { ...newTournament, thumbnail: "" }; const r2 = await fetch(API_URL + "/api/v1/tournaments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fallbackT) }); const d2 = await r2.json(); if (r2.ok) { setSuccessMsg("Tournament Saved in Cloud MongoDB! ✓"); setTimeout(() => { if (onCreated) onCreated(d2.tournament || fallbackT); onClose(); }, 500); } else { setErrorMsg("Save failed."); } } finally {
+      }, 500);
+    } catch (err) {
+      setErrorMsg(`Network Error: ${err?.message || 'Save failed'}`);
+    } finally {
       setPublishing(false);
     }
   };
@@ -147,7 +161,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             <Sparkles className="h-5 w-5 text-amber-400" />
             <div>
               <h2 className="font-landing text-lg font-black sm:text-xl">TOURNAMENT CREATOR STUDIO</h2>
-              <p className="text-[11px] text-slate-400">Set Entry Fee (₹5 - ₹25), Max Slots & Auto 15-min Password</p>
+              <p className="text-[11px] text-slate-400">Instant Supabase Cloud Sync • Set Entry Fee & Max Slots</p>
             </div>
           </div>
           <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:text-white">
@@ -225,7 +239,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             />
             <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-amber-500/30 bg-[#0B0D17] p-3 transition hover:border-amber-400">
               {formData.thumbnailPreview ? (
-                <p className="text-xs font-bold text-emerald-400">Poster Compressed & Ready ✓</p>
+                <p className="text-xs font-bold text-emerald-400">Poster Ready ✓</p>
               ) : (
                 <p className="text-xs font-bold text-slate-300">Upload Tournament Poster (Optional)</p>
               )}
@@ -346,7 +360,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
               disabled={publishing}
               className="flex-1 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 py-3.5 text-xs font-black text-black shadow-[0_0_25px_rgba(250,204,21,0.4)] active:scale-95"
             >
-              {publishing ? 'SAVING TO CLOUD...' : 'PUBLISH TOURNAMENT LIVE 🚀'}
+              {publishing ? 'PUBLISHING LIVE...' : 'PUBLISH TOURNAMENT LIVE 🚀'}
             </button>
           </div>
         </form>
