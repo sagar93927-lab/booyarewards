@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import CreateTournamentModal from '../components/CreateTournamentModal';
 
-const CATEGORIES_DATA = { all: { id: 'all', title: 'All Matches', badge: '🔥 ALL FORMATS', icon: Trophy },
+const CATEGORIES_DATA = { all: { id: 'all', title: 'All Matches', badge: '🔥 ALL FORMATS', icon: Trophy }, all: { id: 'all', title: 'All Matches', badge: '🔥 ALL FORMATS', icon: Trophy },
   last_zone: { id: 'last_zone', title: 'Last Zone Survival', badge: '🛡️ ZERO KILL / HEAL', icon: Shield },
   per_kill: { id: 'per_kill', title: 'Per Kill Mode', badge: '🎯 KILL & EARN', icon: Target },
   hybrid: { id: 'hybrid', title: 'Survival + Per Kill', badge: '🔥 HYBRID ARENA', icon: Flame },
