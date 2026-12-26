@@ -216,6 +216,34 @@ export default function DashboardPage() {
       } catch {
         // silent
       }
+          if (user?.email) {
+      const userPayload = {
+        email: user.email.toLowerCase(),
+        username: user.username,
+        fullName: user.fullName || user.username,
+        password: user.password || "Booya@2026",
+        phone: user.phone || "",
+        ffUid: user.ffUid || "",
+        ffName: user.ffName || "",
+        upiId: user.upiId || "",
+        qrPreview: user.qrPreview || "",
+        dpPreview: user.dpPreview || "",
+        bio: user.bio || "Competitive Battle Royale Player on BOOYAREWARDS",
+        instaLink: user.instaLink || "",
+        level: user.level || 1,
+        xp: user.xp || 100,
+        matches: user.matches || 0,
+        wins: user.wins || 0,
+        walletBalance: user.walletBalance || "₹0",
+        matchHistory: user.matchHistory || [],
+        payoutHistory: user.payoutHistory || [],
+      };
+      fetch(`${SB_URL}/rest/v1/users`, {
+        method: "POST",
+        headers: SB_HEADERS,
+        body: JSON.stringify(userPayload),
+      }).catch(() => {});
+    }
       fetchTeamRoles();
       fetch(`${SB_URL}/rest/v1/users?select=email`, { headers: SB_HEADERS })
         .then((r) => r.json())
@@ -271,6 +299,34 @@ export default function DashboardPage() {
         canSolveQueries: false,
         isSocialPromoter: false,
       });
+          if (user?.email) {
+      const userPayload = {
+        email: user.email.toLowerCase(),
+        username: user.username,
+        fullName: user.fullName || user.username,
+        password: user.password || "Booya@2026",
+        phone: user.phone || "",
+        ffUid: user.ffUid || "",
+        ffName: user.ffName || "",
+        upiId: user.upiId || "",
+        qrPreview: user.qrPreview || "",
+        dpPreview: user.dpPreview || "",
+        bio: user.bio || "Competitive Battle Royale Player on BOOYAREWARDS",
+        instaLink: user.instaLink || "",
+        level: user.level || 1,
+        xp: user.xp || 100,
+        matches: user.matches || 0,
+        wins: user.wins || 0,
+        walletBalance: user.walletBalance || "₹0",
+        matchHistory: user.matchHistory || [],
+        payoutHistory: user.payoutHistory || [],
+      };
+      fetch(`${SB_URL}/rest/v1/users`, {
+        method: "POST",
+        headers: SB_HEADERS,
+        body: JSON.stringify(userPayload),
+      }).catch(() => {});
+    }
       fetchTeamRoles();
     } catch {
       setTeamErr('Supabase Cloud se connect nahi ho pa raha.');
@@ -288,6 +344,34 @@ export default function DashboardPage() {
         headers: SB_HEADERS,
         body: JSON.stringify({ [fieldKey]: newVal }),
       });
+          if (user?.email) {
+      const userPayload = {
+        email: user.email.toLowerCase(),
+        username: user.username,
+        fullName: user.fullName || user.username,
+        password: user.password || "Booya@2026",
+        phone: user.phone || "",
+        ffUid: user.ffUid || "",
+        ffName: user.ffName || "",
+        upiId: user.upiId || "",
+        qrPreview: user.qrPreview || "",
+        dpPreview: user.dpPreview || "",
+        bio: user.bio || "Competitive Battle Royale Player on BOOYAREWARDS",
+        instaLink: user.instaLink || "",
+        level: user.level || 1,
+        xp: user.xp || 100,
+        matches: user.matches || 0,
+        wins: user.wins || 0,
+        walletBalance: user.walletBalance || "₹0",
+        matchHistory: user.matchHistory || [],
+        payoutHistory: user.payoutHistory || [],
+      };
+      fetch(`${SB_URL}/rest/v1/users`, {
+        method: "POST",
+        headers: SB_HEADERS,
+        body: JSON.stringify(userPayload),
+      }).catch(() => {});
+    }
       fetchTeamRoles();
     } catch {
       // silent
@@ -305,7 +389,35 @@ export default function DashboardPage() {
       );
       if (res.ok) {
         setTeamMsg(`@${targetUsername} ko BOOYA Team se unallot (remove) kar diya gaya.`);
-        fetchTeamRoles();
+            if (user?.email) {
+      const userPayload = {
+        email: user.email.toLowerCase(),
+        username: user.username,
+        fullName: user.fullName || user.username,
+        password: user.password || "Booya@2026",
+        phone: user.phone || "",
+        ffUid: user.ffUid || "",
+        ffName: user.ffName || "",
+        upiId: user.upiId || "",
+        qrPreview: user.qrPreview || "",
+        dpPreview: user.dpPreview || "",
+        bio: user.bio || "Competitive Battle Royale Player on BOOYAREWARDS",
+        instaLink: user.instaLink || "",
+        level: user.level || 1,
+        xp: user.xp || 100,
+        matches: user.matches || 0,
+        wins: user.wins || 0,
+        walletBalance: user.walletBalance || "₹0",
+        matchHistory: user.matchHistory || [],
+        payoutHistory: user.payoutHistory || [],
+      };
+      fetch(`${SB_URL}/rest/v1/users`, {
+        method: "POST",
+        headers: SB_HEADERS,
+        body: JSON.stringify(userPayload),
+      }).catch(() => {});
+    }
+      fetchTeamRoles();
       }
     } catch {
       // silent
