@@ -592,40 +592,7 @@ export default function DashboardPage() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap gap-1.5 pb-1">
-                {[
-                  { label: '⚔️ Host & Live Match Creator', title: 'Host & Live Match Creator', host: true, pay: false, ev: false, comm: false, qry: false, promo: false },
-                  { label: '🛡️ Panel & Payout Manager', title: 'Panel & Payout Manager', host: false, pay: true, ev: false, comm: false, qry: false, promo: false },
-                  { label: '📢 Community Manager', title: 'Community Manager', host: false, pay: false, ev: false, comm: true, qry: false, promo: false },
-                  { label: '💬 Query Solver', title: 'Query Solver', host: false, pay: false, ev: false, comm: false, qry: true, promo: false },
-                  { label: '🎞️ Event Manager', title: 'Event Manager', host: false, pay: false, ev: true, comm: false, qry: false, promo: false },
-                  { label: '📣 Social Promoter', title: 'Social Promoter', host: false, pay: false, ev: false, comm: false, qry: false, promo: true },
-                ].map((p) => (
-                  <button
-                    key={p.title}
-                    type="button"
-                    onClick={() =>
-                      setAssignForm((prev) => ({
-                        ...prev,
-                        roleTitle: p.title,
-                        canHostTournaments: p.host,
-                        canManagePayouts: p.pay,
-                        canManageEvents: p.ev,
-                        canManageCommunity: p.comm,
-                        canSolveQueries: p.qry,
-                        isSocialPromoter: p.promo,
-                      }))
-                    }
-                    className={`rounded-lg border px-2.5 py-1 text-[10px] font-black transition ${
-                      assignForm.roleTitle === p.title
-                        ? 'border-amber-400 bg-amber-400 text-black'
-                        : 'border-white/15 bg-[#070709] text-slate-300 hover:border-amber-400/50'
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
+                
               <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-[11px] font-bold text-slate-300">Full Name</label>
@@ -972,40 +939,7 @@ export default function DashboardPage() {
               {teamErr && <div className="rounded-xl bg-red-500/15 p-2.5 text-red-300">{teamErr}</div>}
               {teamMsg && <div className="rounded-xl bg-emerald-500/15 p-2.5 text-emerald-300">{teamMsg}</div>}
 
-              <div className="flex flex-wrap gap-1.5 pb-1">
-                {[
-                  { label: '⚔️ Host & Live Match Creator', title: 'Host & Live Match Creator', host: true, pay: false, ev: false, comm: false, qry: false, promo: false },
-                  { label: '🛡️ Panel & Payout Manager', title: 'Panel & Payout Manager', host: false, pay: true, ev: false, comm: false, qry: false, promo: false },
-                  { label: '📢 Community Manager', title: 'Community Manager', host: false, pay: false, ev: false, comm: true, qry: false, promo: false },
-                  { label: '💬 Query Solver', title: 'Query Solver', host: false, pay: false, ev: false, comm: false, qry: true, promo: false },
-                  { label: '🎞️ Event Manager', title: 'Event Manager', host: false, pay: false, ev: true, comm: false, qry: false, promo: false },
-                  { label: '📣 Social Promoter', title: 'Social Promoter', host: false, pay: false, ev: false, comm: false, qry: false, promo: true },
-                ].map((p) => (
-                  <button
-                    key={p.title}
-                    type="button"
-                    onClick={() =>
-                      setAssignForm((prev) => ({
-                        ...prev,
-                        roleTitle: p.title,
-                        canHostTournaments: p.host,
-                        canManagePayouts: p.pay,
-                        canManageEvents: p.ev,
-                        canManageCommunity: p.comm,
-                        canSolveQueries: p.qry,
-                        isSocialPromoter: p.promo,
-                      }))
-                    }
-                    className={`rounded-lg border px-2.5 py-1 text-[10px] font-black transition ${
-                      assignForm.roleTitle === p.title
-                        ? 'border-amber-400 bg-amber-400 text-black'
-                        : 'border-white/15 bg-[#070709] text-slate-300 hover:border-amber-400/50'
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
+              
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block font-bold text-slate-300">Player Username (@username) *</label>
