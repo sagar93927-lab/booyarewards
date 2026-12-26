@@ -15,7 +15,14 @@ import {
   Wallet,
 } from 'lucide-react';
 
-const API_BASE = 'https://booyarewards-api.onrender.com';
+const SB_URL = 'https://mpunhsycpsawxgznwnjh.supabase.co';
+const SB_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
+const SB_HEADERS = {
+  apikey: SB_KEY,
+  Authorization: `Bearer ${SB_KEY}`,
+  'Content-Type': 'application/json',
+  Prefer: 'return=representation',
+};
 
 export default function AuthPage() {
   const navigate = useNavigate();
@@ -57,35 +64,44 @@ export default function AuthPage() {
     setErrorMsg('');
     setSuccessMsg('');
 
-    if (!loginForm.identifier.trim() || !loginForm.password.trim()) {
+    const cleanIdent = loginForm.identifier.trim().replace(/^@+/, '');
+    const cleanPass = loginForm.password.trim();
+
+    if (!cleanIdent || !cleanPass) {
       setErrorMsg('Email/Username aur Password dono daalna zaroori hai.');
       return;
     }
 
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/v1/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          identifier: loginForm.identifier.trim(),
-          password: loginForm.password.trim(),
-        }),
+      const orFilter = encodeURIComponent(
+        `(email.ilike.${cleanIdent},username.ilike.${cleanIdent},phone.eq.${cleanIdent})`
+      );
+      const res = await fetch(`${SB_URL}/rest/v1/users?select=*&or=${orFilter}`, {
+        headers: SB_HEADERS,
       });
-      const data = await res.json();
+      const rows = await res.json();
 
-      if (!res.ok) {
-        setErrorMsg(data.detail || 'Email/Username ya Password galat hai!');
+      if (!res.ok || !Array.isArray(rows) || rows.length === 0) {
+        setErrorMsg('Is Email / Username se koi account nahi mila! Naya account banayein.');
         setLoading(false);
         return;
       }
 
-      const loggedUser = { ...data.user, isLoggedIn: true };
-      localStorage.setItem('booyarewards_user', JSON.stringify(loggedUser));
+      const matchedUser = rows[0];
+      if (String(matchedUser.password || '').trim() !== cleanPass) {
+        setErrorMsg('Password galat hai! Sahi password daalein.');
+        setLoading(false);
+        return;
+      }
+
+      const safeUser = { ...matchedUser, isLoggedIn: true };
+      delete safeUser.password;
+      localStorage.setItem('booyarewards_user', JSON.stringify(safeUser));
       setSuccessMsg('Login successful! Entering Arena...');
-      setTimeout(() => navigate('/tournaments'), 700);
+      setTimeout(() => navigate('/tournaments'), 500);
     } catch {
-      setErrorMsg('Server wake up ho raha hai—20 second baad dobara Login dabayein.');
+      setErrorMsg('Internet connection check karein aur dobara Login dabayein.');
     } finally {
       setLoading(false);
     }
@@ -96,7 +112,10 @@ export default function AuthPage() {
     setErrorMsg('');
     setSuccessMsg('');
 
-    if (!regForm.fullName.trim() || !regForm.username.trim() || !regForm.email.trim()) {
+    const cleanEmail = regForm.email.trim().toLowerCase();
+    const cleanUsername = regForm.username.trim().replace(/^@+/, '');
+
+    if (!regForm.fullName.trim() || !cleanUsername || !cleanEmail) {
       setErrorMsg('Full Name, Username aur Email bharna zaroori hai.');
       return;
     }
@@ -111,35 +130,63 @@ export default function AuthPage() {
 
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/v1/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: regForm.fullName.trim(),
-          username: regForm.username.trim().lstrip ? regForm.username.trim() : regForm.username.trim().replace(/^@+/, ''),
-          email: regForm.email.trim(),
-          password: regForm.password,
-          phone: regForm.phone.trim(),
-          ffUid: regForm.ffUid.trim(),
-          ffName: regForm.ffName.trim(),
-          upiId: regForm.upiId.trim(),
-          qrPreview: regForm.qrPreview,
-        }),
+      const checkFilter = encodeURIComponent(
+        `(email.eq.${cleanEmail},username.ilike.${cleanUsername})`
+      );
+      const checkRes = await fetch(`${SB_URL}/rest/v1/users?select=email,username&or=${checkFilter}`, {
+        headers: SB_HEADERS,
       });
-      const data = await res.json();
-
-      if (!res.ok) {
-        setErrorMsg(data.detail || 'Registration failed.');
+      const existingRows = await checkRes.json();
+      if (Array.isArray(existingRows) && existingRows.length > 0) {
+        setErrorMsg('Ye Email ya Username pehle se registered hai!');
         setLoading(false);
         return;
       }
 
-      const newUser = { ...data.user, isLoggedIn: true };
-      localStorage.setItem('booyarewards_user', JSON.stringify(newUser));
-      setSuccessMsg('Account Cloud MongoDB mein ban gaya! Redirecting...');
-      setTimeout(() => navigate('/tournaments'), 800);
+      const newUserDoc = {
+        email: cleanEmail,
+        username: cleanUsername,
+        fullName: regForm.fullName.trim(),
+        password: regForm.password.trim(),
+        phone: regForm.phone.trim(),
+        ffUid: regForm.ffUid.trim(),
+        ffName: regForm.ffName.trim(),
+        bgmiUid: '',
+        bgmiName: '',
+        upiId: regForm.upiId.trim(),
+        qrPreview: regForm.qrPreview || '',
+        dpPreview: '',
+        bio: 'Competitive Battle Royale Player on BOOYAREWARDS',
+        instaLink: '',
+        level: 1,
+        xp: 100,
+        matches: 0,
+        wins: 0,
+        walletBalance: '₹0',
+        matchHistory: [],
+        payoutHistory: [],
+      };
+
+      const res = await fetch(`${SB_URL}/rest/v1/users`, {
+        method: 'POST',
+        headers: SB_HEADERS,
+        body: JSON.stringify(newUserDoc),
+      });
+
+      if (!res.ok) {
+        const errT = await res.text();
+        setErrorMsg(`Registration failed: ${errT}`);
+        setLoading(false);
+        return;
+      }
+
+      const safeUser = { ...newUserDoc, isLoggedIn: true };
+      delete safeUser.password;
+      localStorage.setItem('booyarewards_user', JSON.stringify(safeUser));
+      setSuccessMsg('Account Cloud mein ban gaya! Redirecting...');
+      setTimeout(() => navigate('/tournaments'), 600);
     } catch {
-      setErrorMsg('Server wake up ho raha hai—20 second baad dobara Register dabayein.');
+      setErrorMsg('Internet connection check karein aur dobara Register dabayein.');
     } finally {
       setLoading(false);
     }
@@ -148,7 +195,6 @@ export default function AuthPage() {
   return (
     <div className="bg-arena-hud flex min-h-screen items-center justify-center px-4 py-10 text-white">
       <div className="w-full max-w-md rounded-2xl border border-amber-400/40 bg-[#0d0d12]/95 p-6 shadow-[0_0_40px_rgba(250,204,21,0.18)] backdrop-blur-xl sm:p-8">
-        {/* Top Brand + Toggle */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <img
@@ -192,7 +238,6 @@ export default function AuthPage() {
           </div>
         </div>
 
-        {/* Alerts */}
         {errorMsg && (
           <div className="mt-4 rounded-xl border border-red-500/40 bg-red-500/15 p-3 text-xs font-semibold text-red-300">
             {errorMsg}
@@ -205,7 +250,6 @@ export default function AuthPage() {
           </div>
         )}
 
-        {/* LOGIN FORM */}
         {isLogin ? (
           <form onSubmit={handleLoginSubmit} className="mt-5 space-y-4 text-xs">
             <div>
@@ -254,7 +298,6 @@ export default function AuthPage() {
             </button>
           </form>
         ) : (
-          /* SIGN UP FORM */
           <form onSubmit={handleRegisterSubmit} className="mt-5 space-y-3 text-xs">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
