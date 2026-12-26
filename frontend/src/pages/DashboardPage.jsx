@@ -458,26 +458,54 @@ export default function DashboardPage() {
   const handleSendPayout = async () => {
     if (!viewingPlayer) return;
     setPayoutSuccess('');
+    const addAmt = Number(prizeAmount) || 0;
+    if (addAmt <= 0) {
+      setPayoutSuccess('Valid ₹ amount daalein.');
+      return;
+    }
+
+    const currRaw = String(viewingPlayer.walletBalance || '₹0').replace(/\D/g, '');
+    const currNum = parseInt(currRaw, 10) || 0;
+    const newBal = `₹${currNum + addAmt}`;
+    const newWins = Number(viewingPlayer.wins || 0) + 1;
+    const newXp = Number(viewingPlayer.xp || 100) + 150;
+    const newEntry = {
+      amount: `₹${addAmt}`,
+      note: 'Tournament Prize Payout',
+      date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      status: 'CREDITED ✓',
+    };
+    const updatedHistory = [...(Array.isArray(viewingPlayer.payoutHistory) ? viewingPlayer.payoutHistory : []), newEntry];
+
     try {
-      const res = await fetch(`${API_BASE}/api/v1/users/payout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch(`${SB_URL}/rest/v1/users?username=eq.${encodeURIComponent(viewingPlayer.username)}`, {
+        method: 'PATCH',
+        headers: SB_HEADERS,
         body: JSON.stringify({
-          username: viewingPlayer.username,
-          addAmount: Number(prizeAmount) || 0,
-          addWin: true,
+          walletBalance: newBal,
+          wins: newWins,
+          xp: newXp,
+          payoutHistory: updatedHistory,
         }),
       });
-      const data = await res.json();
-      if (res.ok && data.user) {
-        setViewingPlayer(data.user);
-        setSearchResults((prev) =>
-          prev.map((u) => (u.username === data.user.username ? data.user : u))
-        );
-        setPayoutSuccess(`₹${prizeAmount} successfully credited to @${data.user.username}! ✓`);
+      if (!res.ok) {
+        setPayoutSuccess('Payout save failed.');
+        return;
       }
+      const updatedUser = {
+        ...viewingPlayer,
+        walletBalance: newBal,
+        wins: newWins,
+        xp: newXp,
+        payoutHistory: updatedHistory,
+      };
+      setViewingPlayer(updatedUser);
+      setSearchResults((prev) =>
+        prev.map((u) => (u.username === updatedUser.username ? updatedUser : u))
+      );
+      setPayoutSuccess(`₹${addAmt} successfully credited to @${updatedUser.username}! ✓`);
     } catch {
-      setPayoutSuccess('Error: Backend server check karein.');
+      setPayoutSuccess('Internet connection check karein.');
     }
   };
 
