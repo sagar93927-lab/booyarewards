@@ -125,11 +125,11 @@ export default function TournamentsPage() {
       }
 
       if (currentUser) {
-        fetch(`${API_BASE}/api/v1/team`)
+        fetch(`${SUPABASE_URL}/rest/v1/team_roles?select=*`, { headers: sbHeaders })
           .then((r) => r.json())
-          .then((teamData) => {
-            if (Array.isArray(teamData.team)) {
-              const found = teamData.team.find(
+          .then((rows) => {
+            if (Array.isArray(rows)) {
+              const found = rows.find(
                 (m) => m.username?.toLowerCase() === currentUser.username?.toLowerCase()
               );
               setMyTeamRole(found || null);
