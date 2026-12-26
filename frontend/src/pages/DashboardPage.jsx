@@ -136,24 +136,26 @@ export default function DashboardPage() {
   };
 
   const fetchPlayers = async (queryText = '') => {
-    if (!queryText.trim()) {
+    const cleanQ = queryText.trim().replace(/^@+/, '');
+    if (!cleanQ) {
       setSearchResults([]);
       return;
     }
     setSearching(true);
     setSearchError('');
     try {
-      const res = await fetch(
-        `${API_BASE}/api/v1/users/search?q=${encodeURIComponent(queryText)}`
-      );
-      const data = await res.json();
-      if (res.ok && Array.isArray(data.users)) {
-        setSearchResults(data.users);
+      const filter = encodeURIComponent(`(username.ilike.*${cleanQ}*,fullName.ilike.*${cleanQ}*,ffUid.ilike.*${cleanQ}*,ffName.ilike.*${cleanQ}*)`);
+      const res = await fetch(`${SB_URL}/rest/v1/users?select=*&or=${filter}&limit=20`, {
+        headers: SB_HEADERS,
+      });
+      const rows = await res.json();
+      if (res.ok && Array.isArray(rows)) {
+        setSearchResults(rows);
       } else {
         setSearchError('Players load nahi ho paye.');
       }
     } catch {
-      setSearchError('Server wake up ho raha hai—20 second baad Search button dabayein.');
+      setSearchError('Search failed. Internet connection check karein.');
     } finally {
       setSearching(false);
     }
@@ -215,10 +217,10 @@ export default function DashboardPage() {
         // silent
       }
       fetchTeamRoles();
-      fetch(`${API_BASE}/api/v1/users/count`)
+      fetch(`${SB_URL}/rest/v1/users?select=email`, { headers: SB_HEADERS })
         .then((r) => r.json())
-        .then((d) => {
-          if (typeof d.totalUsers === 'number') setTotalSignups(d.totalUsers);
+        .then((rows) => {
+          if (Array.isArray(rows)) setTotalSignups(rows.length);
         })
         .catch(() => {});
     };
