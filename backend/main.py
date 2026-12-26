@@ -276,7 +276,7 @@ async def get_tournaments():
     async for doc in cursor:
         doc.pop("_id", None)
         items.append(doc)
-    items.sort(key=lambda x: x.get("id", 0), reverse=True); return {"tournaments": items}
+    items.sort(key=lambda x: x.get("id", 0), reverse=True); items.sort(key=lambda x: x.get("id", 0), reverse=True); return {"tournaments": items}
 
 @app.post("/api/v1/tournaments")
 async def create_tournament(t: TournamentCreate):
