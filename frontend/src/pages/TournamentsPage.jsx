@@ -3,17 +3,24 @@ import { useNavigate } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
+  Clock,
+  Eye,
+  FileText,
   Flame,
   Gamepad2,
   ImagePlus,
   PlusCircle,
   Shield,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Swords,
   Target,
   Trash2,
   Trophy,
+  Upload,
+  UserMinus,
   Users,
   X,
   Zap,
@@ -41,7 +48,7 @@ const ENTRY_TIERS = [
 const ADMIN_UPI_ID = 'sagar93927@fam';
 const SUPABASE_URL = 'https://mpunhsycpsawxgznwnjh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
-const API_BASE = 'https://onrender.com';
+const API_BASE = 'https://booyarewards-api.onrender.com';
 
 const sbHeaders = {
   apikey: SUPABASE_KEY,
@@ -60,6 +67,11 @@ export default function TournamentsPage() {
   const [isCreatorOpen, setIsCreatorOpen] = useState(false);
   const [accessAlert, setAccessAlert] = useState('');
   const [payingTournament, setPayingTournament] = useState(null);
+
+  const [detailTournament, setDetailTournament] = useState(null);
+  const [isAuditPanelOpen, setIsAuditPanelOpen] = useState(false);
+  const [auditTournamentId, setAuditTournamentId] = useState('ALL');
+  const [viewingResultTournament, setViewingResultTournament] = useState(null);
 
   const [events, setEvents] = useState([]);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -91,6 +103,7 @@ export default function TournamentsPage() {
     );
   };
 
+  const isTeamOrAdmin = () => isMainDeveloper() || Boolean(myTeamRole);
   const canHostTournaments = () => isMainDeveloper() || Boolean(myTeamRole?.canHostTournaments);
   const canManageEvents = () => isMainDeveloper() || Boolean(myTeamRole?.canManageEvents);
   const canManagePayouts = () => isMainDeveloper() || Boolean(myTeamRole?.canManagePayouts);
@@ -106,7 +119,6 @@ export default function TournamentsPage() {
         const tRows = await tRes.json();
         if (Array.isArray(tRows)) setTournaments(tRows);
       }
-
       if (eRes.ok) {
         const eRows = await eRes.json();
         if (Array.isArray(eRows)) setEvents(eRows);
@@ -231,7 +243,7 @@ export default function TournamentsPage() {
       navigate('/auth');
       return;
     }
-    const joinedList = t.joinedPlayers || [];
+    const joinedList = Array.isArray(t.joinedPlayers) ? t.joinedPlayers : [];
     if (joinedList.some((p) => p.username === currentUser.username)) return;
     if (joinedList.length >= (t.maxSlots || 48)) return;
 
@@ -260,6 +272,8 @@ export default function TournamentsPage() {
       upiId: currentUser.upiId || '',
       qrPreview: currentUser.qrPreview || '',
       phone: currentUser.phone || '',
+      paidAmount: target.entryFee || '₹0',
+      paymentStatus: 'APPROVED ✓',
     };
 
     const existingJoined = Array.isArray(target.joinedPlayers) ? target.joinedPlayers : [];
@@ -278,6 +292,9 @@ export default function TournamentsPage() {
         setTournaments((prev) =>
           prev.map((item) => (item.id === tId ? { ...item, joinedPlayers: updatedJoined } : item))
         );
+        if (detailTournament?.id === tId) {
+          setDetailTournament((prev) => ({ ...prev, joinedPlayers: updatedJoined }));
+        }
       }
 
       fetch(`${API_BASE}/api/v1/tournaments/join`, {
@@ -296,6 +313,31 @@ export default function TournamentsPage() {
     }
   };
 
+  const handleRemovePlayerFromTournament = async (tId, targetUsername) => {
+    const target = tournaments.find((item) => item.id === tId);
+    if (!target) return;
+    const updatedJoined = (Array.isArray(target.joinedPlayers) ? target.joinedPlayers : []).filter(
+      (p) => p.username !== targetUsername
+    );
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/tournaments?id=eq.${tId}`, {
+        method: 'PATCH',
+        headers: sbHeaders,
+        body: JSON.stringify({ joinedPlayers: updatedJoined }),
+      });
+      if (res.ok) {
+        setTournaments((prev) =>
+          prev.map((item) => (item.id === tId ? { ...item, joinedPlayers: updatedJoined } : item))
+        );
+        if (detailTournament?.id === tId) {
+          setDetailTournament((prev) => ({ ...prev, joinedPlayers: updatedJoined }));
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const handleEndTournament = async (tId) => {
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/tournaments?id=eq.${tId}`, {
@@ -311,6 +353,33 @@ export default function TournamentsPage() {
     } catch (err) {
       console.error(err);
     }
+  };
+
+  const handleUploadResultSheet = async (tId, e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      const fileDataUrl = reader.result;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/tournaments?id=eq.${tId}`, {
+          method: 'PATCH',
+          headers: sbHeaders,
+          body: JSON.stringify({ resultSheet: fileDataUrl }),
+        });
+        if (res.ok) {
+          setTournaments((prev) =>
+            prev.map((item) => (item.id === tId ? { ...item, resultSheet: fileDataUrl } : item))
+          );
+          if (detailTournament?.id === tId) {
+            setDetailTournament((prev) => ({ ...prev, resultSheet: fileDataUrl }));
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSendPrizePayout = async () => {
@@ -357,10 +426,20 @@ export default function TournamentsPage() {
     return true;
   });
 
+  const allAuditEntries = tournaments.flatMap((t) => {
+    if (auditTournamentId !== 'ALL' && String(t.id) !== String(auditTournamentId)) return [];
+    const list = Array.isArray(t.joinedPlayers) ? t.joinedPlayers : [];
+    return list.map((p) => ({
+      tournamentId: t.id,
+      tournamentTitle: t.title,
+      entryFee: t.entryFee || '₹0',
+      player: p,
+    }));
+  });
+
   return (
     <div className="bg-arena-hud min-h-screen pb-24 pt-4 text-white sm:py-8">
       <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8">
-        {/* EVENT CAROUSEL */}
         {events.length > 0 && (
           <div className="relative mb-5 overflow-hidden rounded-2xl border border-amber-400/50 bg-[#111115] shadow-[0_0_30px_rgba(250,204,21,0.2)]">
             <div
@@ -420,10 +499,19 @@ export default function TournamentsPage() {
               <Trophy className="h-3.5 w-3.5" /> OFFICIAL BATTLEGROUND ARENA ⚔️
             </div>
             <h1 className="font-gaming mt-1 text-2xl text-white sm:text-3xl">FREE FIRE TOURNAMENTS</h1>
-            <p className="text-[11px] text-slate-400">Instant Supabase Cloud Sync • Tap any joined player to view Profile</p>
+            <p className="text-[11px] text-slate-400">Tap Details for Full Poster & Roster • Instant Slot Confirmation</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {isTeamOrAdmin() && (
+              <button
+                onClick={() => setIsAuditPanelOpen(true)}
+                className="flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3.5 py-3 text-xs font-black text-emerald-300 hover:bg-emerald-500/25 active:scale-95"
+              >
+                <ClipboardCheck className="h-4 w-4" />
+                <span>PAYMENT & PLAYER PANEL ({allAuditEntries.length})</span>
+              </button>
+            )}
             {canManageEvents() && (
               <button
                 onClick={() => setIsEventModalOpen(true)}
@@ -471,7 +559,6 @@ export default function TournamentsPage() {
           </button>
         </div>
 
-        {/* Categories & Tiers */}
         {matchStatusTab === 'ACTIVE' && (
           <>
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
@@ -555,8 +642,14 @@ export default function TournamentsPage() {
                   <div key={t.id} className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#111115] p-4 shadow-lg sm:p-5">
                     <div>
                       {t.thumbnail && (
-                        <div className="mb-3 overflow-hidden rounded-xl border border-white/10">
-                          <img src={t.thumbnail} alt={t.title} className="h-40 w-full object-cover sm:h-44" />
+                        <div
+                          onClick={() => setDetailTournament(t)}
+                          className="group relative mb-3 cursor-pointer overflow-hidden rounded-xl border border-white/10"
+                        >
+                          <img src={t.thumbnail} alt={t.title} className="h-44 w-full object-cover transition group-hover:scale-105" />
+                          <span className="absolute bottom-2 right-2 rounded-lg bg-black/80 px-2.5 py-1 text-[10px] font-black text-amber-300 backdrop-blur">
+                            🔍 TAP FOR FULL POSTER
+                          </span>
                         </div>
                       )}
 
@@ -603,7 +696,13 @@ export default function TournamentsPage() {
                           <span className="flex items-center gap-1 text-[10px] font-bold text-slate-300">
                             <Users className="h-3.5 w-3.5 text-amber-400" /> JOINED PLAYERS ({joinedList.length})
                           </span>
-                          <span className="text-[9px] text-amber-400">Tap profile</span>
+                          <button
+                            type="button"
+                            onClick={() => setDetailTournament(t)}
+                            className="text-[10px] font-black text-amber-400 hover:underline"
+                          >
+                            View Full List →
+                          </button>
                         </div>
 
                         {joinedList.length === 0 ? (
@@ -652,6 +751,46 @@ export default function TournamentsPage() {
                           )}
                         </div>
                       )}
+
+                      {isEnded && (
+                        <div className="mt-3 space-y-2.5">
+                          {isJoined && !t.resultSheet && (
+                            <div className="rounded-xl border border-amber-400/40 bg-amber-500/10 p-3 text-xs">
+                              <div className="flex items-center gap-1.5 font-black text-amber-300">
+                                <Clock className="h-4 w-4 animate-spin" />
+                                <span>BOOYA REWARDS TEAM IS VERIFYING YOUR MATCH</span>
+                              </div>
+                              <p className="mt-1 text-[11px] leading-relaxed text-slate-200">
+                                Please be patient. Your match is being verified and the official result list will be shown within <strong>30 minutes</strong>, after which your winning prize money will be credited to your UPI.
+                              </p>
+                            </div>
+                          )}
+
+                          {t.resultSheet && (
+                            <button
+                              type="button"
+                              onClick={() => setViewingResultTournament(t)}
+                              className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/50 bg-emerald-500/15 py-2.5 text-xs font-black text-emerald-300 hover:bg-emerald-500/25"
+                            >
+                              <FileText className="h-4 w-4" />
+                              <span>🏆 VIEW OFFICIAL MATCH RESULT</span>
+                            </button>
+                          )}
+
+                          {isTeamOrAdmin() && (
+                            <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-amber-400/50 bg-[#070709] py-2.5 text-[11px] font-black text-amber-300 hover:border-amber-400">
+                              <Upload className="h-4 w-4" />
+                              <span>{t.resultSheet ? 'UPDATE RESULT (IMAGE / PDF)' : '+ UPLOAD RESULT (IMAGE / PDF)'}</span>
+                              <input
+                                type="file"
+                                accept="image/*,application/pdf"
+                                onChange={(e) => handleUploadResultSheet(t.id, e)}
+                                className="hidden"
+                              />
+                            </label>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className="mt-4 border-t border-white/10 pt-3">
@@ -670,25 +809,36 @@ export default function TournamentsPage() {
                         )}
                       </div>
 
-                      {!isEnded ? (
+                      <div className="flex gap-2">
                         <button
-                          onClick={() => handleTriggerJoin(t)}
-                          disabled={isJoined || isFull}
-                          className={`w-full rounded-xl py-2.5 text-xs font-black transition ${
-                            isJoined
-                              ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                              : isFull
-                              ? 'border border-red-500/40 bg-red-500/20 text-red-300'
-                              : 'bg-gradient-to-r from-amber-400 to-yellow-500 text-black'
-                          }`}
+                          type="button"
+                          onClick={() => setDetailTournament(t)}
+                          className="flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#070709] px-3.5 py-2.5 text-xs font-black text-amber-300 hover:border-amber-400/50"
                         >
-                          {isJoined ? 'SLOT CONFIRMED ✓' : isFull ? '🔒 ROOM FULL' : `JOIN ARENA (${t.entryFee}) ⚔️`}
+                          <Eye className="h-4 w-4" />
+                          <span>DETAILS</span>
                         </button>
-                      ) : (
-                        <div className="rounded-xl border border-white/10 bg-[#070709] py-2 text-center text-[11px] font-bold text-slate-400">
-                          Match Finished
-                        </div>
-                      )}
+
+                        {!isEnded ? (
+                          <button
+                            onClick={() => handleTriggerJoin(t)}
+                            disabled={isJoined || isFull}
+                            className={`flex-1 rounded-xl py-2.5 text-xs font-black transition ${
+                              isJoined
+                                ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
+                                : isFull
+                                ? 'border border-red-500/40 bg-red-500/20 text-red-300'
+                                : 'bg-gradient-to-r from-amber-400 to-yellow-500 text-black'
+                            }`}
+                          >
+                            {isJoined ? 'JOINED ✓' : isFull ? '🔒 ROOM FULL' : `JOIN (${t.entryFee}) ⚔️`}
+                          </button>
+                        ) : (
+                          <div className="flex-1 rounded-xl border border-white/10 bg-[#070709] py-2.5 text-center text-[11px] font-bold text-slate-400">
+                            Match Ended
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -697,6 +847,233 @@ export default function TournamentsPage() {
           )}
         </div>
       </div>
+
+      {/* TOURNAMENT FULL DETAILS MODAL */}
+      {detailTournament && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+          <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-amber-400/50 bg-[#0B0D17] p-5 text-white shadow-2xl sm:p-6">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <span className="text-[10px] font-black text-amber-400">{detailTournament.categoryLabel}</span>
+                <h3 className="font-gaming text-xl text-white sm:text-2xl">{detailTournament.title}</h3>
+              </div>
+              <button onClick={() => setDetailTournament(null)} className="rounded-lg p-1.5 text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4">
+              {detailTournament.thumbnail && (
+                <div className="overflow-hidden rounded-xl border border-amber-400/30 bg-black">
+                  <img
+                    src={detailTournament.thumbnail}
+                    alt={detailTournament.title}
+                    className="max-h-96 w-full object-contain"
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded-xl border border-white/10 bg-[#070709] p-3">
+                  <p className="text-[10px] font-bold text-slate-400">ENTRY FEE</p>
+                  <p className="font-gaming mt-0.5 text-lg text-emerald-400">{detailTournament.entryFee}</p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-[#070709] p-3">
+                  <p className="text-[10px] font-bold text-slate-400">MATCH TIMING</p>
+                  <p className="mt-0.5 text-xs font-bold text-white">{detailTournament.startsIn}</p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-[#070709] p-3">
+                  <p className="text-[10px] font-bold text-slate-400">SLOTS FILLED</p>
+                  <p className="font-gaming mt-0.5 text-lg text-amber-300">
+                    {(detailTournament.joinedPlayers || []).length} / {detailTournament.maxSlots || 48}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-[#070709] p-3">
+                  <p className="text-[10px] font-bold text-slate-400">PRIZE POOL</p>
+                  <p className="font-gaming mt-0.5 text-sm text-amber-300">{detailTournament.winningReward}</p>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-white/10 bg-[#070709] p-4">
+                <h4 className="font-gaming text-sm text-amber-300">
+                  👥 JOINED PLAYERS LIST ({(detailTournament.joinedPlayers || []).length})
+                </h4>
+
+                {(detailTournament.joinedPlayers || []).length === 0 ? (
+                  <p className="mt-3 text-center text-xs text-slate-500">Abhi kisi player ne join nahi kiya hai.</p>
+                ) : (
+                  <div className="mt-3 space-y-2">
+                    {(detailTournament.joinedPlayers || []).map((p, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between rounded-xl border border-white/10 bg-[#111115] p-3 text-xs"
+                      >
+                        <div
+                          onClick={() => {
+                            setPayoutMsg('');
+                            setSelectedPlayerProfile(p);
+                          }}
+                          className="flex cursor-pointer items-center gap-3"
+                        >
+                          <span className="font-mono text-xs font-black text-amber-400">#{idx + 1}</span>
+                          <div>
+                            <p className="font-bold text-white">@{p.username}</p>
+                            <p className="text-[10px] text-slate-400">
+                              FF IGN: {p.ffName || 'N/A'} • UID: {p.ffUid || 'N/A'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <span className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-black text-emerald-300">
+                            PAID ({p.paidAmount || detailTournament.entryFee}) ✓
+                          </span>
+                          {isTeamOrAdmin() && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePlayerFromTournament(detailTournament.id, p.username)}
+                              className="flex items-center gap-1 rounded-lg bg-red-500/20 px-2.5 py-1 text-[10px] font-black text-red-400 hover:bg-red-500/35"
+                            >
+                              <UserMinus className="h-3.5 w-3.5" /> REMOVE
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TEAM & ADMIN PAYMENT + PLAYER AUDIT PANEL */}
+      {isAuditPanelOpen && isTeamOrAdmin() && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+          <div className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-emerald-400/50 bg-[#0B0D17] p-5 text-white shadow-2xl sm:p-6">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-emerald-400" />
+                <div>
+                  <h3 className="font-gaming text-lg text-emerald-300 sm:text-xl">
+                    🛡️ BOOYA TEAM PAYMENT & PLAYER AUDIT PANEL
+                  </h3>
+                  <p className="text-[11px] text-slate-400">
+                    Verify entry fee payments & remove fake payment entries immediately
+                  </p>
+                </div>
+              </div>
+              <button onClick={() => setIsAuditPanelOpen(false)} className="rounded-lg p-1.5 text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4">
+              <label className="mb-1 block text-[11px] font-bold text-slate-300">Filter by Tournament:</label>
+              <select
+                value={auditTournamentId}
+                onChange={(e) => setAuditTournamentId(e.target.value)}
+                className="w-full rounded-xl border border-white/15 bg-[#070709] px-3.5 py-2.5 text-xs font-bold text-white outline-none"
+              >
+                <option value="ALL">All Tournaments ({tournaments.length})</option>
+                {tournaments.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.title} ({t.entryFee}) — {(t.joinedPlayers || []).length} Players
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="mt-4 space-y-2.5">
+              {allAuditEntries.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-white/15 bg-[#070709] p-6 text-center text-xs text-slate-400">
+                  Abhi kisi player ne join nahi kiya hai.
+                </div>
+              ) : (
+                allAuditEntries.map((entry, idx) => (
+                  <div
+                    key={`${entry.tournamentId}-${entry.player.username}-${idx}`}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#111115] p-3.5 text-xs"
+                  >
+                    <div
+                      onClick={() => {
+                        setPayoutMsg('');
+                        setSelectedPlayerProfile(entry.player);
+                      }}
+                      className="cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <p className="font-gaming text-base text-white">@{entry.player.username}</p>
+                        <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black text-emerald-300">
+                          APPROVED • {entry.player.paidAmount || entry.entryFee} PAID ✓
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-amber-300">
+                        Match: <strong>{entry.tournamentTitle}</strong> ({entry.entryFee})
+                      </p>
+                      <p className="text-[10px] text-slate-400">
+                        FF IGN: {entry.player.ffName || 'N/A'} • UID: {entry.player.ffUid || 'N/A'} • Mobile: {entry.player.phone || 'N/A'}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPayoutMsg('');
+                          setSelectedPlayerProfile(entry.player);
+                        }}
+                        className="rounded-lg border border-amber-400/40 bg-amber-400/15 px-3 py-1.5 text-[10px] font-black text-amber-300"
+                      >
+                        PROFILE / PAY
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRemovePlayerFromTournament(entry.tournamentId, entry.player.username)}
+                        className="flex items-center gap-1 rounded-lg bg-red-600/90 px-3 py-1.5 text-[10px] font-black text-white hover:bg-red-500"
+                      >
+                        <UserMinus className="h-3.5 w-3.5" /> REMOVE
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* OFFICIAL MATCH RESULT VIEWER MODAL */}
+      {viewingResultTournament && viewingResultTournament.resultSheet && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md">
+          <div className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-emerald-400/50 bg-[#0B0D17] p-5 text-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="font-gaming text-lg text-emerald-300">
+                🏆 OFFICIAL RESULT: {viewingResultTournament.title}
+              </h3>
+              <button onClick={() => setViewingResultTournament(null)} className="rounded-lg p-1.5 text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="mt-4">
+              {viewingResultTournament.resultSheet.startsWith('data:application/pdf') ? (
+                <iframe
+                  src={viewingResultTournament.resultSheet}
+                  title="Match Result PDF"
+                  className="h-[70vh] w-full rounded-xl border border-white/15 bg-white"
+                />
+              ) : (
+                <img
+                  src={viewingResultTournament.resultSheet}
+                  alt="Match Result Sheet"
+                  className="mx-auto max-h-[75vh] w-auto rounded-xl border border-white/15 object-contain"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ADD EVENT MODAL */}
       {isEventModalOpen && (
@@ -810,11 +1187,7 @@ export default function TournamentsPage() {
         </div>
       )}
 
-      <CreateTournamentModal
-        isOpen={isCreatorOpen}
-        onClose={() => setIsCreatorOpen(false)}
-        onCreated={(newT) => setTournaments((prev) => [newT, ...prev])}
-      />
+      <CreateTournamentModal isOpen={isCreatorOpen} onClose={() => setIsCreatorOpen(false)} onCreated={(newT) => setTournaments((prev) => [newT, ...prev])} />
     </div>
   );
 }
