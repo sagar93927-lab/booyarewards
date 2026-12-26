@@ -70,7 +70,7 @@ export default function TournamentsPage() {
 
   const [detailTournament, setDetailTournament] = useState(null);
   const [isAuditPanelOpen, setIsAuditPanelOpen] = useState(false);
-  const [auditTournamentId, setAuditTournamentId] = useState('ALL');
+  const [auditTournamentId, setAuditTournamentId] = useState('ALL'); const [auditSearch, setAuditSearch] = useState(''); const [auditStatusFilter, setAuditStatusFilter] = useState('ACTIVE');
   const [viewingResultTournament, setViewingResultTournament] = useState(null);
 
   const [events, setEvents] = useState([]);
@@ -951,7 +951,7 @@ export default function TournamentsPage() {
       {/* TEAM & ADMIN PAYMENT + PLAYER AUDIT PANEL */}
       {isAuditPanelOpen && isTeamOrAdmin() && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-          <div className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-emerald-400/50 bg-[#0B0D17] p-5 text-white shadow-2xl sm:p-6">
+          <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-emerald-400/50 bg-[#0B0D17] p-5 text-white shadow-2xl sm:p-6">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-emerald-400" />
@@ -960,7 +960,7 @@ export default function TournamentsPage() {
                     🛡️ BOOYA TEAM PAYMENT & PLAYER AUDIT PANEL
                   </h3>
                   <p className="text-[11px] text-slate-400">
-                    Verify entry fee payments & remove fake payment entries immediately
+                    Search any Tournament, Player @username, or UID • Remove fake payments instantly
                   </p>
                 </div>
               </div>
@@ -969,76 +969,133 @@ export default function TournamentsPage() {
               </button>
             </div>
 
-            <div className="mt-4">
-              <label className="mb-1 block text-[11px] font-bold text-slate-300">Filter by Tournament:</label>
-              <select
-                value={auditTournamentId}
-                onChange={(e) => setAuditTournamentId(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-[#070709] px-3.5 py-2.5 text-xs font-bold text-white outline-none"
-              >
-                <option value="ALL">All Tournaments ({tournaments.length})</option>
-                {tournaments.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title} ({t.entryFee}) — {(t.joinedPlayers || []).length} Players
-                  </option>
-                ))}
-              </select>
+            <div className="mt-4 grid gap-2.5 sm:grid-cols-12">
+              <div className="flex gap-1.5 rounded-xl border border-white/10 bg-[#070709] p-1 sm:col-span-4">
+                <button
+                  type="button"
+                  onClick={() => setAuditStatusFilter('ACTIVE')}
+                  className={`flex-1 rounded-lg py-2 text-[11px] font-black ${
+                    auditStatusFilter === 'ACTIVE' ? 'bg-amber-400 text-black' : 'text-slate-400'
+                  }`}
+                >
+                  🔥 LIVE ({tournaments.filter((t) => (t.status || 'ACTIVE') === 'ACTIVE').length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuditStatusFilter('ENDED')}
+                  className={`flex-1 rounded-lg py-2 text-[11px] font-black ${
+                    auditStatusFilter === 'ENDED' ? 'bg-amber-400 text-black' : 'text-slate-400'
+                  }`}
+                >
+                  🏁 ENDED ({tournaments.filter((t) => (t.status || 'ACTIVE') === 'ENDED').length})
+                </button>
+              </div>
+
+              <input
+                type="text"
+                value={auditSearch}
+                onChange={(e) => setAuditSearch(e.target.value)}
+                placeholder="🔍 Search Tournament title, @username, or FF UID..."
+                className="rounded-xl border border-white/15 bg-[#070709] px-3.5 py-2.5 text-xs font-semibold text-white outline-none focus:border-emerald-400 sm:col-span-8"
+              />
             </div>
 
-            <div className="mt-4 space-y-2.5">
-              {allAuditEntries.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-white/15 bg-[#070709] p-6 text-center text-xs text-slate-400">
-                  Abhi kisi player ne join nahi kiya hai.
-                </div>
-              ) : (
-                allAuditEntries.map((entry, idx) => (
-                  <div
-                    key={`${entry.tournamentId}-${entry.player.username}-${idx}`}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#111115] p-3.5 text-xs"
-                  >
-                    <div
-                      onClick={() => {
-                        setPayoutMsg('');
-                        setSelectedPlayerProfile(entry.player);
-                      }}
-                      className="cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2">
-                        <p className="font-gaming text-base text-white">@{entry.player.username}</p>
-                        <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black text-emerald-300">
-                          APPROVED • {entry.player.paidAmount || entry.entryFee} PAID ✓
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-[11px] text-amber-300">
-                        Match: <strong>{entry.tournamentTitle}</strong> ({entry.entryFee})
-                      </p>
-                      <p className="text-[10px] text-slate-400">
-                        FF IGN: {entry.player.ffName || 'N/A'} • UID: {entry.player.ffUid || 'N/A'} • Mobile: {entry.player.phone || 'N/A'}
-                      </p>
-                    </div>
+            <div className="mt-4 space-y-4">
+              {tournaments
+                .filter((t) => (t.status || 'ACTIVE') === auditStatusFilter)
+                .filter((t) => {
+                  const q = auditSearch.trim().toLowerCase();
+                  if (!q) return true;
+                  const titleMatch = (t.title || '').toLowerCase().includes(q);
+                  const playerMatch = (Array.isArray(t.joinedPlayers) ? t.joinedPlayers : []).some(
+                    (p) =>
+                      (p.username || '').toLowerCase().includes(q) ||
+                      (p.ffUid || '').toLowerCase().includes(q)
+                  );
+                  return titleMatch || playerMatch;
+                })
+                .map((t) => {
+                  const q = auditSearch.trim().toLowerCase();
+                  const players = (Array.isArray(t.joinedPlayers) ? t.joinedPlayers : []).filter((p) => {
+                    if (!q || (t.title || '').toLowerCase().includes(q)) return true;
+                    return (
+                      (p.username || '').toLowerCase().includes(q) ||
+                      (p.ffUid || '').toLowerCase().includes(q)
+                    );
+                  });
+                  const feeNum = parseInt(String(t.entryFee || '0').replace(/\D/g, ''), 10) || 0;
+                  const totalCollected = feeNum * (Array.isArray(t.joinedPlayers) ? t.joinedPlayers.length : 0);
 
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPayoutMsg('');
-                          setSelectedPlayerProfile(entry.player);
-                        }}
-                        className="rounded-lg border border-amber-400/40 bg-amber-400/15 px-3 py-1.5 text-[10px] font-black text-amber-300"
-                      >
-                        PROFILE / PAY
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRemovePlayerFromTournament(entry.tournamentId, entry.player.username)}
-                        className="flex items-center gap-1 rounded-lg bg-red-600/90 px-3 py-1.5 text-[10px] font-black text-white hover:bg-red-500"
-                      >
-                        <UserMinus className="h-3.5 w-3.5" /> REMOVE
-                      </button>
+                  return (
+                    <div key={t.id} className="rounded-2xl border border-white/15 bg-[#111115] p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+                        <div>
+                          <h4 className="font-gaming text-base text-amber-300 sm:text-lg">{t.title}</h4>
+                          <p className="text-[11px] text-slate-400">
+                            📅 {t.startsIn} • Entry: <strong className="text-emerald-400">{t.entryFee}</strong> • Slots:{' '}
+                            <strong className="text-white">{(t.joinedPlayers || []).length}/{t.maxSlots || 48}</strong>
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-right">
+                          <p className="text-[9px] font-bold text-emerald-200">TOTAL COLLECTED</p>
+                          <p className="font-gaming text-base text-emerald-400">₹{totalCollected}</p>
+                        </div>
+                      </div>
+
+                      {players.length === 0 ? (
+                        <p className="py-3 text-center text-xs text-slate-500">Is tournament mein abhi koi player nahi hai.</p>
+                      ) : (
+                        <div className="mt-3 space-y-2">
+                          {players.map((p, idx) => (
+                            <div
+                              key={`${t.id}-${p.username}-${idx}`}
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#070709] p-3 text-xs"
+                            >
+                              <div
+                                onClick={() => {
+                                  setPayoutMsg('');
+                                  setSelectedPlayerProfile(p);
+                                }}
+                                className="cursor-pointer"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono text-xs font-black text-amber-400">#{idx + 1}</span>
+                                  <span className="font-bold text-white">@{p.username}</span>
+                                  <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black text-emerald-300">
+                                    APPROVED • {p.paidAmount || t.entryFee} PAID ✓
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 text-[10px] text-slate-400">
+                                  FF IGN: {p.ffName || 'N/A'} • UID: {p.ffUid || 'N/A'} • Mobile: {p.phone || 'N/A'}
+                                </p>
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setPayoutMsg('');
+                                    setSelectedPlayerProfile(p);
+                                  }}
+                                  className="rounded-lg border border-amber-400/40 bg-amber-400/15 px-2.5 py-1 text-[10px] font-black text-amber-300"
+                                >
+                                  PROFILE / PAY
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemovePlayerFromTournament(t.id, p.username)}
+                                  className="flex items-center gap-1 rounded-lg bg-red-600/90 px-2.5 py-1 text-[10px] font-black text-white hover:bg-red-500"
+                                >
+                                  <UserMinus className="h-3.5 w-3.5" /> REMOVE
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                ))
-              )}
+                  );
+                })}
             </div>
           </div>
         </div>
