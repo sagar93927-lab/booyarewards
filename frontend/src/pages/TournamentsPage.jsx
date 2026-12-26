@@ -1222,6 +1222,26 @@ export default function TournamentsPage() {
               <p>Match: <strong>{payingTournament.title}</strong></p>
               <p>Entry Fee: <strong className="text-emerald-400">{payingTournament.entryFee}</strong></p>
               <p>Admin UPI: <strong className="font-mono text-amber-300">{ADMIN_UPI_ID}</strong></p>
+                            {Number(currentUser?.bonusBalance || 0) >= (parseInt(String(payingTournament.entryFee).replace(/\D/g, ''), 10) || 0) && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const feeVal = parseInt(String(payingTournament.entryFee).replace(/\D/g, ''), 10) || 0;
+                    const newBonus = Math.max(0, Number(currentUser.bonusBalance || 0) - feeVal);
+                    await fetch(`${SUPABASE_URL}/rest/v1/users?username=eq.${encodeURIComponent(currentUser.username)}`, {
+                      method: 'PATCH',
+                      headers: sbHeaders,
+                      body: JSON.stringify({ bonusBalance: newBonus }),
+                    });
+                    const updatedU = { ...currentUser, bonusBalance: newBonus };
+                    localStorage.setItem('booyarewards_user', JSON.stringify(updatedU));
+                    finalizeJoin(payingTournament.id);
+                  }}
+                  className="w-full rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 py-3 font-black text-black shadow"
+                >
+                  🎁 JOIN USING ₹{currentUser.bonusBalance} BONUS BALANCE (FREE) ✓
+                </button>
+              )}
               <a
                 href={`upi://pay?pa=${ADMIN_UPI_ID}&pn=BOOYAREWARDS&am=${String(payingTournament.entryFee).replace('₹', '')}&cu=INR`}
                 className="block w-full rounded-xl bg-amber-400 py-3 text-center font-black text-black"

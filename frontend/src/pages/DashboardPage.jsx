@@ -684,13 +684,7 @@ export default function DashboardPage() {
                 </a>
               )}
 
-              <button
-                type="button"
-                onClick={handleSendPayout}
-                className="rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-black text-black shadow hover:bg-emerald-400"
-              >
-                + RECORD EARNING & WIN
-              </button>
+              
             </div>
 
             {payoutSuccess && (
@@ -986,8 +980,8 @@ export default function DashboardPage() {
             {/* 4 STATS CARDS */}
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl border border-emerald-500/25 bg-gradient-to-b from-emerald-500/10 to-[#070709] p-3.5">
-                <p className="text-[10px] font-bold text-slate-400">TOTAL EARNINGS 🏆</p>
-                <p className="font-gaming mt-1 text-xl text-emerald-400">₹{calculatedEarnings}</p>
+                <p className="text-[10px] font-bold text-slate-400">BONUS EARNINGS 🎁</p>
+                <p className="font-gaming mt-1 text-xl text-emerald-400">₹{Number(activeProfile.bonusBalance || 0)}</p>
               </div>
               <div className="rounded-xl border border-amber-500/25 bg-gradient-to-b from-amber-500/10 to-[#070709] p-3.5">
                 <div className="flex items-center justify-between">

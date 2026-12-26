@@ -37,7 +37,9 @@ export default function AuthPage() {
     password: '',
   });
 
+  const urlCoupon = new URLSearchParams(window.location.search).get('ref') || new URLSearchParams(window.location.search).get('code') || '';
   const [regForm, setRegForm] = useState({
+    couponCode: urlCoupon,
     fullName: '',
     username: '',
     email: '',
@@ -143,6 +145,19 @@ export default function AuthPage() {
         return;
       }
 
+            const rawCode = (regForm.couponCode || '').trim().replace(/^@+/, '');
+      let grantedBonus = 0;
+      if (rawCode) {
+        const validPromoCodes = ['BOOYA10', 'SAGAR10', 'FREE10', 'WELCOME10', 'BOOYAREWARDS'];
+        if (validPromoCodes.includes(rawCode.toUpperCase())) {
+          grantedBonus = 10;
+        } else {
+          const refRes = await fetch(`${SB_URL}/rest/v1/users?select=username&username=ilike.${encodeURIComponent(rawCode)}`, { headers: SB_HEADERS });
+          const refRows = await refRes.json();
+          if (Array.isArray(refRows) && refRows.length > 0) grantedBonus = 10;
+        }
+      }
+
       const newUserDoc = {
         email: cleanEmail,
         username: cleanUsername,
@@ -163,6 +178,7 @@ export default function AuthPage() {
         matches: 0,
         wins: 0,
         walletBalance: '₹0',
+        bonusBalance: grantedBonus,
         matchHistory: [],
         payoutHistory: [],
       };
@@ -418,6 +434,19 @@ export default function AuthPage() {
                   className="w-full rounded-xl border border-emerald-500/30 bg-[#070709] py-2 pl-8 pr-3 font-mono text-emerald-300 outline-none focus:border-emerald-400"
                 />
               </div>
+            </div>
+
+                        <div>
+              <label className="mb-1 block font-bold text-amber-300">
+                🎁 Referral / Coupon Code (Get ₹10 Instant Match Bonus!)
+              </label>
+              <input
+                type="text"
+                value={regForm.couponCode}
+                onChange={(e) => setRegForm({ ...regForm, couponCode: e.target.value })}
+                placeholder="Enter Coupon Code (e.g. BOOYA10 or @friend)"
+                className="w-full rounded-xl border border-amber-400/40 bg-[#070709] px-3 py-2 font-mono text-amber-300 outline-none focus:border-amber-400"
+              />
             </div>
 
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 bg-[#070709] p-2.5 text-[11px] font-bold text-slate-300 hover:border-amber-400">

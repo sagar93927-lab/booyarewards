@@ -80,15 +80,7 @@ export default function Navbar() {
     return null;
   }
 
-  const totalEarnings = (() => {
-    if (!savedUser) return '₹0';
-    const history = savedUser.payoutHistory || [];
-    const sum = history.reduce((acc, item) => {
-      const num = parseInt(String(item.amount || '0').replace(/\D/g, ''), 10) || 0;
-      return acc + num;
-    }, 0);
-    return `₹${sum}`;
-  })();
+  const bonusBalance = Number(savedUser?.bonusBalance || 0);
 
   const supportTabLabel = isQuerySolver ? 'QUERIES 💬' : 'DOUBT 💬';
   const mobileSupportLabel = isQuerySolver ? 'Queries' : 'Doubt';
@@ -163,7 +155,7 @@ export default function Navbar() {
               title="Total Match Earnings"
             >
               <Trophy className="h-3.5 w-3.5 text-amber-400" />
-              <span>{totalEarnings}</span>
+              <span>🎁 ₹{bonusBalance}</span>
             </Link>
 
             {savedUser ? (
