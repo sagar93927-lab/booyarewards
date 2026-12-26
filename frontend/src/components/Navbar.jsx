@@ -94,7 +94,7 @@ export default function Navbar() {
               <img src="/app-logo.png" alt="Logo" className="h-7 w-7 rounded-full object-cover" />
             </div>
             <div>
-              <span className="font-gaming text-xl text-white tracking-wider">
+              <span className="font-gaming text-base tracking-wider text-white sm:text-xl">
                 BOOYA<span className="text-amber-400">REWARDS</span>
               </span>
             </div>
@@ -164,7 +164,7 @@ export default function Navbar() {
                 className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white"
               >
                 <User className="h-3.5 w-3.5 text-amber-400" />
-                <span>@{savedUser.username}</span>
+                <span className="max-w-[85px] truncate sm:max-w-none">@{savedUser.username}</span>
                 {isDeveloper() && (
                   <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-sky-500 text-[8px] font-black text-black">
                     ✓
@@ -185,8 +185,7 @@ export default function Navbar() {
 
       <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/15 bg-[#070709]/98 py-1 backdrop-blur-xl md:hidden">
         <div className="grid grid-cols-5">
-          <NavLink
-            to="/"
+          <NavLink to={savedUser ? "/tournaments" : "/"}
             className={({ isActive }) =>
               `flex flex-col items-center py-1.5 text-[10px] font-bold ${
                 isActive ? 'text-amber-400' : 'text-slate-400'
