@@ -12,7 +12,7 @@ from database import (
     team_roles_collection,
 )
 
-app = FastAPI(title="BOOYAREWARDS API", version="2.8")
+app = FastAPI(title="BOOYAREWARDS API", version="2.6")
 
 app.add_middleware(
     CORSMiddleware,
@@ -73,7 +73,7 @@ class TournamentCreate(BaseModel):
     entryFee: str
     winningReward: str
     startsIn: str
-    matchTimestamp: Optional[int] = 0
+    matchTimestamp: int
     roomPassword: str
     thumbnail: Optional[str] = ""
     maxSlots: int
@@ -107,7 +107,7 @@ class TeamMemberAssignReq(BaseModel):
 
 @app.get("/")
 def read_root():
-    return {"message": "BOOYAREWARDS Cloud Backend v2.8 is Live!"}
+    return {"message": "BOOYAREWARDS Cloud Backend v2.6 is Live!"}
 
 @app.post("/api/v1/auth/register")
 async def register_user(user: UserRegister):
@@ -271,15 +271,12 @@ async def remove_team_member(username: str):
 
 @app.get("/api/v1/tournaments")
 async def get_tournaments():
-    try:
-        cursor = tournaments_collection.find({})
-        items = []
-        async for doc in cursor:
-            doc.pop("_id", None)
-            items.append(doc)
-        items.sort(key=lambda x: x.get("id", 0), reverse=True); return {"tournaments": items}
-    except Exception:
-        return {"tournaments": []}
+    cursor = tournaments_collection.find({})
+    items = []
+    async for doc in cursor:
+        doc.pop("_id", None)
+        items.append(doc)
+    items.sort(key=lambda x: x.get("id", 0), reverse=True); return {"tournaments": items}
 
 @app.post("/api/v1/tournaments")
 async def create_tournament(t: TournamentCreate):
@@ -365,18 +362,18 @@ async def get_total_users_count():
 async def search_players(q: str = ""):
     raw_q = q.strip().lstrip("@").strip()
     if not raw_q:
-        return {"users": []}
-
-    safe_q = re.escape(raw_q)
-    cursor = users_collection.find({
-        "$or": [
-            {"username": {"$regex": safe_q, "$options": "i"}},
-            {"fullName": {"$regex": safe_q, "$options": "i"}},
-            {"ffUid": {"$regex": safe_q, "$options": "i"}},
-            {"ffName": {"$regex": safe_q, "$options": "i"}},
-            {"email": {"$regex": safe_q, "$options": "i"}},
-        ]
-    }).limit(15)
+        cursor = users_collection.find({}).limit(25)
+    else:
+        safe_q = re.escape(raw_q)
+        cursor = users_collection.find({
+            "$or": [
+                {"username": {"$regex": safe_q, "$options": "i"}},
+                {"fullName": {"$regex": safe_q, "$options": "i"}},
+                {"ffUid": {"$regex": safe_q, "$options": "i"}},
+                {"ffName": {"$regex": safe_q, "$options": "i"}},
+                {"email": {"$regex": safe_q, "$options": "i"}},
+            ]
+        }).limit(25)
 
     results = []
     async for u in cursor:
