@@ -12,7 +12,7 @@ from database import (
     team_roles_collection,
 )
 
-app = FastAPI(title="BOOYAREWARDS API", version="2.6")
+app = FastAPI(title="BOOYAREWARDS API", version="2.9")
 
 app.add_middleware(
     CORSMiddleware,
@@ -73,11 +73,11 @@ class TournamentCreate(BaseModel):
     entryFee: str
     winningReward: str
     startsIn: str
-    matchTimestamp: int
+    matchTimestamp: Optional[int] = 0
     roomPassword: str
     thumbnail: Optional[str] = ""
-    maxSlots: int
-    createdAt: str
+    maxSlots: Optional[int] = 48
+    createdAt: Optional[str] = ""
 
 class JoinTournamentReq(BaseModel):
     tournamentId: int
@@ -107,7 +107,7 @@ class TeamMemberAssignReq(BaseModel):
 
 @app.get("/")
 def read_root():
-    return {"message": "BOOYAREWARDS Cloud Backend v2.6 is Live!"}
+    return {"message": "BOOYAREWARDS Cloud Backend v2.9 is Live!"}
 
 @app.post("/api/v1/auth/register")
 async def register_user(user: UserRegister):
@@ -206,11 +206,12 @@ async def update_profile(data: ProfileUpdate):
 
 @app.get("/api/v1/events")
 async def get_events():
-    cursor = events_collection.find({}).sort("id", -1)
+    cursor = events_collection.find({})
     items = []
     async for doc in cursor:
         doc.pop("_id", None)
         items.append(doc)
+    items.sort(key=lambda x: int(x.get("id", 0)), reverse=True)
     return {"events": items}
 
 @app.post("/api/v1/events")
@@ -276,7 +277,8 @@ async def get_tournaments():
     async for doc in cursor:
         doc.pop("_id", None)
         items.append(doc)
-    items.sort(key=lambda x: x.get("id", 0), reverse=True); items.sort(key=lambda x: x.get("id", 0), reverse=True); return {"tournaments": items}
+    items.sort(key=lambda x: int(x.get("id", 0)), reverse=True)
+    return {"tournaments": items}
 
 @app.post("/api/v1/tournaments")
 async def create_tournament(t: TournamentCreate):
@@ -304,6 +306,10 @@ async def join_tournament(req: JoinTournamentReq):
     if not t:
         raise HTTPException(status_code=404, detail="Tournament nahi mila!")
 
+    joined_list = t.get("joinedPlayers", [])
+    if len(joined_list) >= int(t.get("maxSlots", 48)):
+        raise HTTPException(status_code=400, detail="Room Full ho chuka hai!")
+
     player_card = {
         "username": user.get("username"),
         "fullName": user.get("fullName"),
@@ -320,7 +326,6 @@ async def join_tournament(req: JoinTournamentReq):
         "phone": user.get("phone", ""),
     }
 
-    joined_list = t.get("joinedPlayers", [])
     if not any(p.get("username") == player_card["username"] for p in joined_list):
         joined_list.append(player_card)
         await tournaments_collection.update_one(
@@ -362,18 +367,18 @@ async def get_total_users_count():
 async def search_players(q: str = ""):
     raw_q = q.strip().lstrip("@").strip()
     if not raw_q:
-        cursor = users_collection.find({}).limit(25)
-    else:
-        safe_q = re.escape(raw_q)
-        cursor = users_collection.find({
-            "$or": [
-                {"username": {"$regex": safe_q, "$options": "i"}},
-                {"fullName": {"$regex": safe_q, "$options": "i"}},
-                {"ffUid": {"$regex": safe_q, "$options": "i"}},
-                {"ffName": {"$regex": safe_q, "$options": "i"}},
-                {"email": {"$regex": safe_q, "$options": "i"}},
-            ]
-        }).limit(25)
+        return {"users": []}
+
+    safe_q = re.escape(raw_q)
+    cursor = users_collection.find({
+        "$or": [
+            {"username": {"$regex": safe_q, "$options": "i"}},
+            {"fullName": {"$regex": safe_q, "$options": "i"}},
+            {"ffUid": {"$regex": safe_q, "$options": "i"}},
+            {"ffName": {"$regex": safe_q, "$options": "i"}},
+            {"email": {"$regex": safe_q, "$options": "i"}},
+        ]
+    }).limit(15)
 
     results = []
     async for u in cursor:

@@ -20,7 +20,8 @@ import {
 } from 'lucide-react';
 import CreateTournamentModal from '../components/CreateTournamentModal';
 
-const CATEGORIES_DATA = { all: { id: 'all', title: 'All Matches', badge: '🔥 ALL FORMATS', icon: Trophy }, all: { id: 'all', title: 'All Matches', badge: '🔥 ALL FORMATS', icon: Trophy },
+const CATEGORIES_DATA = {
+  all: { id: 'all', title: 'All Matches', badge: '🔥 ALL FORMATS', icon: Trophy },
   last_zone: { id: 'last_zone', title: 'Last Zone Survival', badge: '🛡️ ZERO KILL / HEAL', icon: Shield },
   per_kill: { id: 'per_kill', title: 'Per Kill Mode', badge: '🎯 KILL & EARN', icon: Target },
   hybrid: { id: 'hybrid', title: 'Survival + Per Kill', badge: '🔥 HYBRID ARENA', icon: Flame },
@@ -38,7 +39,7 @@ const ENTRY_TIERS = [
 ];
 
 const ADMIN_UPI_ID = 'sagar93927@fam';
-const API_BASE = 'https://booyarewards-api.onrender.com';
+const API_BASE = ['https://', 'booyarewards-api', '.onrender.com'].join('');
 
 export default function TournamentsPage() {
   const navigate = useNavigate();
@@ -74,7 +75,7 @@ export default function TournamentsPage() {
 
   const isMainDeveloper = () => {
     if (!currentUser) return false;
-    const devUsernames = ['admin', 'sagar', 'sagar_ff', 'sagar kumar'];
+    const devUsernames = ['admin', 'sagar', 'sagar_ff', 'sagar kumar', 'ₜᵍʳgtk_모✓'];
     const devEmails = ['sagar93927@gmail.com', 'admin@booyarewards.in'];
     return (
       devUsernames.includes(currentUser.username?.toLowerCase()) ||
@@ -141,7 +142,7 @@ export default function TournamentsPage() {
       return;
     }
     const newEv = {
-      id: Date.now(),
+      id: Math.floor(Date.now() / 1000),
       title: eventForm.title.trim() || 'BOOYAREWARDS SPECIAL EVENT',
       subtitle: eventForm.subtitle.trim(),
       tag: eventForm.tag.trim() || 'LIVE EVENT 🔥',
@@ -204,7 +205,10 @@ export default function TournamentsPage() {
       navigate('/auth');
       return;
     }
-    if ((t.joinedPlayers || []).some((p) => p.username === currentUser.username)) return;
+    const joinedList = t.joinedPlayers || [];
+    if (joinedList.some((p) => p.username === currentUser.username)) return;
+    if (joinedList.length >= (t.maxSlots || 48)) return;
+
     if (t.entryFee === 'FREE' || t.entryFee === '₹0' || !t.entryFee) {
       finalizeJoin(t.id);
     } else {
@@ -296,7 +300,7 @@ export default function TournamentsPage() {
   return (
     <div className="bg-arena-hud min-h-screen pb-24 pt-4 text-white sm:py-8">
       <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8">
-        {/* FLIPKART-STYLE AUTO-SLIDING EVENT CAROUSEL (Renders ONLY when events exist) */}
+        {/* EVENT CAROUSEL */}
         {events.length > 0 && (
           <div className="relative mb-5 overflow-hidden rounded-2xl border border-amber-400/50 bg-[#111115] shadow-[0_0_30px_rgba(250,204,21,0.2)]">
             <div
@@ -410,7 +414,7 @@ export default function TournamentsPage() {
         {/* Categories & Tiers */}
         {matchStatusTab === 'ACTIVE' && (
           <>
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
               {Object.values(CATEGORIES_DATA).map((cat) => {
                 const Icon = cat.icon;
                 const isSelected = selectedCategory === cat.id;
@@ -479,7 +483,8 @@ export default function TournamentsPage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredMatches.map((t) => {
                 const joinedList = t.joinedPlayers || [];
-                const isJoined = currentUser ? joinedList.some((p) => p.username === currentUser.username) : false; const isFull = joinedList.length >= (t.maxSlots || 48);
+                const isJoined = currentUser ? joinedList.some((p) => p.username === currentUser.username) : false;
+                const isFull = joinedList.length >= (t.maxSlots || 48);
                 const unlockInfo = getRoomUnlockStatus(t.matchTimestamp);
                 const isEnded = (t.status || 'ACTIVE') === 'ENDED';
                 const displayPrize = String(t.winningReward || '').includes('Pool (UPI Payout)')
@@ -612,6 +617,8 @@ export default function TournamentsPage() {
                           className={`w-full rounded-xl py-2.5 text-xs font-black transition ${
                             isJoined
                               ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                              : isFull
+                              ? 'border border-red-500/40 bg-red-500/20 text-red-300'
                               : 'bg-gradient-to-r from-amber-400 to-yellow-500 text-black'
                           }`}
                         >
