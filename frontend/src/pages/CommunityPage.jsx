@@ -16,7 +16,7 @@ import {
   Zap,
 } from 'lucide-react';
 
-const SB_URL = 'https://supabase.co';
+const SB_URL = 'https://mpunhsycpsawxgznwnjh.supabase.co';
 const SB_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
 const SB_HEADERS = {
   apikey: SB_KEY,

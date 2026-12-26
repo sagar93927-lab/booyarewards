@@ -117,7 +117,7 @@ export default function DashboardPage() {
     );
   };
 
-  const canManagePayouts = () => isMainDeveloper() || Boolean(myTeamRole?.canManagePayouts);
+  const canManagePayouts = () => isMainDeveloper() || Boolean(myTeamRole?.canManagePayouts); const canSolveQueries = () => isMainDeveloper() || Boolean(myTeamRole?.canSolveQueries);
 
   const fetchTeamRoles = async () => {
     try {
@@ -602,7 +602,7 @@ export default function DashboardPage() {
                       </span>
                     )}
 
-                    {!isInspectingOther && (
+                    {isInspectingOther && canSolveQueries() && (<button type="button" onClick={() => navigate("/queries?dm=" + encodeURIComponent(activeProfile.username))} className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-1.5 text-[11px] font-black text-black shadow hover:bg-amber-300">💬 SEND DIRECT DM</button>)} {!isInspectingOther && (
                       <button
                         onClick={handleOpenEditForm}
                         className="inline-flex items-center gap-1 rounded-lg border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[10px] font-black text-amber-300 hover:bg-amber-400/25"

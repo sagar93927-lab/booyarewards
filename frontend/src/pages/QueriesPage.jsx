@@ -39,11 +39,13 @@ export default function QueriesPage() {
     }
   })();
 
+  const initialDm = new URLSearchParams(window.location.search).get('dm');
+
   const [myTeamRole, setMyTeamRole] = useState(null);
   const [messages, setMessages] = useState([]);
   const [blockedUsers, setBlockedUsers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedThreadUser, setSelectedThreadUser] = useState(null);
+  const [selectedThreadUser, setSelectedThreadUser] = useState(initialDm || null);
 
   const [textInput, setTextInput] = useState('');
   const [attachment, setAttachment] = useState(null);
@@ -103,7 +105,21 @@ export default function QueriesPage() {
       const msgRes = await fetch(queryUrl, { headers: SB_HEADERS });
       if (msgRes.ok) {
         const rows = await msgRes.json();
-        if (Array.isArray(rows)) setMessages(rows);
+        if (Array.isArray(rows)) {
+          setMessages(rows);
+          if (!solverAccess && rows.some((r) => r.senderRole === 'solver' && !r.isReadByUser)) {
+            fetch(
+              `${SB_URL}/rest/v1/queries_dm?username=eq.${encodeURIComponent(
+                currentUser.username
+              )}&senderRole=eq.solver`,
+              {
+                method: 'PATCH',
+                headers: SB_HEADERS,
+                body: JSON.stringify({ isReadByUser: true }),
+              }
+            ).catch(() => {});
+          }
+        }
       }
     } catch (err) {
       console.error(err);
@@ -169,7 +185,6 @@ export default function QueriesPage() {
     reader.readAsDataURL(file);
   };
 
-  // Mark entire user query thread as Solved (Green Tick)
   const handleToggleSolvedThread = async (targetUsername, nextSolved) => {
     if (!isQuerySolver()) return;
     setMessages((prev) =>
@@ -189,7 +204,6 @@ export default function QueriesPage() {
     }
   };
 
-  // Delete single message
   const handleDeleteSingleMessage = async (msgId) => {
     if (!isQuerySolver()) return;
     setMessages((prev) => prev.filter((m) => m.id !== msgId));
@@ -203,7 +217,6 @@ export default function QueriesPage() {
     }
   };
 
-  // Delete entire DM chat after query is solved
   const handleDeleteFullChat = async (targetUsername) => {
     if (!isQuerySolver()) return;
     setMessages((prev) => prev.filter((m) => m.username !== targetUsername));
@@ -221,7 +234,6 @@ export default function QueriesPage() {
     }
   };
 
-  // Block or Unblock spammer
   const handleToggleBlockUser = async (targetUsername) => {
     if (!isQuerySolver()) return;
     const currentlyBlocked = isUserBlocked(targetUsername);
@@ -252,7 +264,6 @@ export default function QueriesPage() {
     }
   };
 
-  // Group threads for Query Solver & Developer DM Inbox
   const threadsMap = new Map();
   if (isQuerySolver()) {
     messages.forEach((m) => {
@@ -287,7 +298,12 @@ export default function QueriesPage() {
     setErrMsg('');
 
     const targetThread = isQuerySolver()
-      ? threadsMap.get(activeThreadUsername)
+      ? threadsMap.get(activeThreadUsername) || {
+          username: activeThreadUsername,
+          fullName: activeThreadUsername,
+          userEmail: '',
+          dpPreview: '',
+        }
       : {
           username: currentUser.username,
           fullName: currentUser.fullName || currentUser.username,
@@ -303,7 +319,7 @@ export default function QueriesPage() {
       dpPreview: targetThread?.dpPreview || '',
       senderRole: isQuerySolver() ? 'solver' : 'user',
       senderName: isMainDeveloper()
-        ? 'Founder / Developer'
+        ? `Founder (@${currentUser.username})`
         : isQuerySolver()
         ? `Query Solver (@${currentUser.username})`
         : currentUser.username,
@@ -312,6 +328,8 @@ export default function QueriesPage() {
       mediaType: attachment?.type || '',
       mediaName: attachment?.name || '',
       isSolved: false,
+      isReadByUser: false,
+      isReadBySolver: false,
       createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
@@ -338,7 +356,6 @@ export default function QueriesPage() {
   return (
     <div className="bg-arena-hud min-h-screen pb-24 pt-4 text-white sm:py-6">
       <div className="mx-auto max-w-6xl px-3.5 sm:px-6 lg:px-8">
-        {/* Header */}
         <div className="mb-4 flex items-center justify-between rounded-2xl border border-white/10 bg-[#111115] p-4 shadow-lg">
           <div className="flex items-center gap-2.5">
             <MessageCircle className="h-6 w-6 text-amber-400" />
@@ -358,9 +375,7 @@ export default function QueriesPage() {
           </span>
         </div>
 
-        {/* Main DM Container */}
         <div className="grid h-[75vh] overflow-hidden rounded-2xl border border-white/15 bg-[#0B0D17] shadow-2xl md:grid-cols-12">
-          {/* LEFT THREAD LIST (Query Solver & Developer) */}
           {isQuerySolver() && (
             <div
               className={`border-r border-white/10 bg-[#080910] md:col-span-4 ${
@@ -433,7 +448,6 @@ export default function QueriesPage() {
             </div>
           )}
 
-          {/* RIGHT DM CHAT WINDOW */}
           <div
             className={`flex flex-col ${
               isQuerySolver()
@@ -453,7 +467,6 @@ export default function QueriesPage() {
               </div>
             ) : (
               <>
-                {/* Chat Top Bar with Solve Tick, Delete Chat, and Block Spammer Controls */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#111115] px-4 py-3">
                   <div className="flex items-center gap-2.5">
                     {isQuerySolver() && (
@@ -482,7 +495,6 @@ export default function QueriesPage() {
                     </div>
                   </div>
 
-                  {/* Solver & Developer Action Buttons */}
                   {isQuerySolver() && activeThreadUsername && (
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
@@ -527,11 +539,10 @@ export default function QueriesPage() {
                   )}
                 </div>
 
-                {/* Messages Scroll Area */}
                 <div className="flex-1 space-y-3 overflow-y-auto p-4">
                   {activeMessages.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-white/15 bg-white/5 p-6 text-center text-xs text-slate-400">
-                      Neeche typing bar ya <strong>+</strong> icon se apna doubt (Photo, Video, ya File) bhejein!
+                      Neeche typing bar ya <strong>+</strong> icon se message (Photo, Video, ya File) bhejein!
                     </div>
                   ) : (
                     activeMessages.map((m) => {
@@ -546,8 +557,10 @@ export default function QueriesPage() {
                         >
                           <div className="mb-1 flex items-center gap-1.5 text-[9px] font-bold text-slate-400">
                             <span>
-                              {m.senderRole === 'solver' ? `🛡️ ${m.senderName}` : `@${m.username}`} •{' '}
-                              {m.createdAt}
+                              {m.senderRole === 'solver'
+                                ? `🛡️ Sent by ${m.senderName}`
+                                : `@${m.username}`}{' '}
+                              • {m.createdAt}
                             </span>
                             {m.isSolved && (
                               <CheckCheck className="h-3.5 w-3.5 text-emerald-400" />
@@ -606,7 +619,6 @@ export default function QueriesPage() {
                   <div ref={chatEndRef} />
                 </div>
 
-                {/* Attachment Preview Bar */}
                 {attachment && (
                   <div className="flex items-center justify-between border-t border-white/10 bg-[#111115] px-4 py-2 text-xs">
                     <span className="truncate font-bold text-emerald-300">
@@ -628,7 +640,6 @@ export default function QueriesPage() {
                   </p>
                 )}
 
-                {/* Bottom Input Bar OR Blocked Notice */}
                 {amIBlocked ? (
                   <div className="flex items-center justify-center gap-2 border-t border-red-500/30 bg-red-500/15 p-3.5 text-xs font-bold text-red-300">
                     <ShieldAlert className="h-4 w-4 shrink-0" />
@@ -690,7 +701,7 @@ export default function QueriesPage() {
                       onChange={(e) => setTextInput(e.target.value)}
                       placeholder={
                         isQuerySolver()
-                          ? 'Type your reply to player...'
+                          ? 'Type your direct message or reply...'
                           : 'Type your doubt or attach photo/video/file...'
                       }
                       className="flex-1 rounded-full border border-white/15 bg-[#070709] px-4 py-2.5 text-xs text-white outline-none focus:border-amber-400"

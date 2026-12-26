@@ -15,6 +15,7 @@ const SB_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
 export default function Navbar() {
   const location = useLocation();
   const [isQuerySolver, setIsQuerySolver] = useState(false);
+  const [hasUnreadDm, setHasUnreadDm] = useState(false);
 
   const savedUser = (() => {
     try {
@@ -38,28 +39,42 @@ export default function Navbar() {
   useEffect(() => {
     if (!savedUser) {
       setIsQuerySolver(false);
+      setHasUnreadDm(false);
       return;
     }
+
     if (isDeveloper()) {
       setIsQuerySolver(true);
-      return;
+    } else {
+      fetch(`${SB_URL}/rest/v1/team_roles?select=*&username=ilike.${encodeURIComponent(savedUser.username)}`, {
+        headers: {
+          apikey: SB_KEY,
+          Authorization: `Bearer ${SB_KEY}`,
+        },
+      })
+        .then((r) => r.json())
+        .then((rows) => {
+          setIsQuerySolver(Boolean(Array.isArray(rows) && rows[0]?.canSolveQueries));
+        })
+        .catch(() => {});
     }
-    fetch(`${SB_URL}/rest/v1/team_roles?select=*&username=ilike.${encodeURIComponent(savedUser.username)}`, {
+
+    fetch(`${SB_URL}/rest/v1/queries_dm?select=id,senderRole,isReadByUser&username=eq.${encodeURIComponent(savedUser.username)}`, {
       headers: {
         apikey: SB_KEY,
         Authorization: `Bearer ${SB_KEY}`,
       },
     })
       .then((r) => r.json())
-      .then((rows) => {
-        if (Array.isArray(rows) && rows[0]?.canSolveQueries) {
-          setIsQuerySolver(true);
+      .then((msgs) => {
+        if (Array.isArray(msgs) && msgs.some((m) => m.senderRole === 'solver' && !m.isReadByUser)) {
+          setHasUnreadDm(true);
         } else {
-          setIsQuerySolver(false);
+          setHasUnreadDm(false);
         }
       })
       .catch(() => {});
-  }, [savedUser?.username]);
+  }, [savedUser?.username, location.pathname]);
 
   if (location.pathname === '/' || location.pathname === '/auth') {
     return null;
@@ -80,7 +95,6 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Top Desktop App Bar */}
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#070709]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-3.5 py-3 sm:px-6 lg:px-8">
           <Link to="/tournaments" className="flex items-center gap-2.5">
@@ -94,7 +108,6 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Links: Arena -> Community -> Queries/Doubt -> Ranks -> My Profile */}
           <nav className="hidden items-center gap-6 md:flex text-xs font-bold">
             <NavLink
               to="/tournaments"
@@ -118,7 +131,12 @@ export default function Navbar() {
                 isActive ? 'text-amber-400' : 'text-slate-300 hover:text-white'
               }
             >
-              {supportTabLabel}
+              <span className="relative inline-flex items-center gap-1.5">
+                {supportTabLabel}
+                {hasUnreadDm && !isQuerySolver && (
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-ping" />
+                )}
+              </span>
             </NavLink>
             <NavLink
               to="/leaderboards"
@@ -138,7 +156,6 @@ export default function Navbar() {
             </NavLink>
           </nav>
 
-          {/* User Quick Info */}
           <div className="flex items-center gap-2.5">
             <Link
               to="/dashboard"
@@ -174,7 +191,6 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* MOBILE APP FIXED BOTTOM NAV BAR */}
       <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/15 bg-[#070709]/98 py-1 backdrop-blur-xl md:hidden">
         <div className="grid grid-cols-5">
           <NavLink
@@ -216,13 +232,16 @@ export default function Navbar() {
           <NavLink
             to="/queries"
             className={({ isActive }) =>
-              `flex flex-col items-center py-1.5 text-[10px] font-bold ${
+              `relative flex flex-col items-center py-1.5 text-[10px] font-bold ${
                 isActive ? 'text-amber-400' : 'text-slate-400'
               }`
             }
           >
             <HelpCircle className="h-4 w-4" />
             <span>{mobileSupportLabel}</span>
+            {hasUnreadDm && !isQuerySolver && (
+              <span className="absolute right-4 top-1 h-2 w-2 rounded-full bg-red-500 animate-ping" />
+            )}
           </NavLink>
 
           <NavLink
