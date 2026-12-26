@@ -24,6 +24,9 @@ import {
 } from 'lucide-react';
 
 const API_BASE = 'https://booyarewards-api.onrender.com';
+const SB_URL = 'https://mpunhsycpsawxgznwnjh.supabase.co';
+const SB_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
+const SB_HEADERS = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' };
 
 export default function DashboardPage() {
   const navigate = useNavigate();
