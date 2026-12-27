@@ -128,18 +128,6 @@ export default function Navbar() {
                 )}
               </span>
             </NavLink>
-
-          <NavLink
-            to="/leaderboards"
-            className={({ isActive }) =>
-              `flex flex-col items-center py-1.5 text-[10px] font-bold ${
-                isActive ? 'text-amber-400' : 'text-slate-400'
-              }`
-            }
-          >
-            <Trophy className="h-4 w-4" />
-            <span>Ranks</span>
-          </NavLink>
             <NavLink
               to="/leaderboards"
               className={({ isActive }) =>
