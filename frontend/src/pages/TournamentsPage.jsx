@@ -1246,13 +1246,13 @@ export default function TournamentsPage() {
                 href={`upi://pay?pa=${ADMIN_UPI_ID}&pn=BOOYAREWARDS&am=${String(payingTournament.entryFee).replace('₹', '')}&cu=INR`}
                 className="block w-full rounded-xl bg-amber-400 py-3 text-center font-black text-black"
               >
-                💳 PAY {payingTournament.entryFee} VIA UPI APP
+                1️⃣ PEHLE YAHAN SE {payingTournament.entryFee} PAY KAREIN 💳
               </a>
               <button
                 onClick={() => finalizeJoin(payingTournament.id)}
                 className="w-full rounded-xl border border-emerald-500/40 bg-emerald-500/20 py-3 font-bold text-emerald-300"
               >
-                I HAVE PAID! CONFIRM SLOT ✓
+                ⚠️ PAYMENT HONE KE BAAD HI YAHA CLICK KAREIN
               </button>
             </div>
           </div>
