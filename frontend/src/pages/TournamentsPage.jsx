@@ -273,7 +273,7 @@ export default function TournamentsPage() {
       qrPreview: currentUser.qrPreview || '',
       phone: currentUser.phone || '',
       paidAmount: target.entryFee || '₹0',
-      paymentStatus: 'APPROVED ✓',
+      paymentStatus: 'PENDING',
     };
 
     const existingJoined = Array.isArray(target.joinedPlayers) ? target.joinedPlayers : [];
@@ -1057,7 +1057,7 @@ export default function TournamentsPage() {
                                   <span className="font-mono text-xs font-black text-amber-400">#{idx + 1}</span>
                                   <span className="font-bold text-white">@{p.username}</span>
                                   <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black text-emerald-300">
-                                    APPROVED • {p.paidAmount || t.entryFee} PAID ✓
+                                    {p.paymentStatus === "APPROVED" ? `APPROVED • ${p.paidAmount || t.entryFee} ✓` : `⏳ PENDING (${p.paidAmount || t.entryFee})`}
                                   </span>
                                 </div>
                                 <p className="mt-0.5 text-[10px] text-slate-400">

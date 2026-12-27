@@ -4,8 +4,7 @@ import {
   Trophy,
   User,
   Crosshair, Trophy as RankTrophy, MessageSquare,
-  HelpCircle,
-} from 'lucide-react';
+  HelpCircle, Bell, CheckCircle2, XCircle, X, } from 'lucide-react';
 
 const SB_URL = 'https://mpunhsycpsawxgznwnjh.supabase.co';
 const SB_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
@@ -13,7 +12,7 @@ const SB_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
 export default function Navbar() {
   const location = useLocation();
   const [isQuerySolver, setIsQuerySolver] = useState(false);
-  const [hasUnreadDm, setHasUnreadDm] = useState(false);
+  const [hasUnreadDm, setHasUnreadDm] = useState(false); const [canAuditPayments, setCanAuditPayments] = useState(false); const [pendingPayments, setPendingPayments] = useState([]); const [isPaidNotifOpen, setIsPaidNotifOpen] = useState(false); const [inspectNotifUser, setInspectNotifUser] = useState(null);
 
   const savedUser = (() => {
     try {
@@ -43,7 +42,42 @@ export default function Navbar() {
 
     if (isDeveloper()) {
       setIsQuerySolver(true);
-    } else {
+    }
+    const checkAuditAndNotifs = async () => {
+      if (!savedUser) return;
+      let hasAudit = isDeveloper();
+      if (!hasAudit) {
+        try {
+          const r = await fetch(`${SB_URL}/rest/v1/team_roles?select=*&username=ilike.${encodeURIComponent(savedUser.username)}`, {
+            headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+          });
+          const rows = await r.json();
+          if (Array.isArray(rows) && rows[0]?.canManagePayouts) hasAudit = true;
+        } catch {}
+      }
+      setCanAuditPayments(hasAudit);
+      if (hasAudit) {
+        try {
+          const tRes = await fetch(`${SB_URL}/rest/v1/tournaments?select=id,title,entryFee,joinedPlayers,status`, {
+            headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+          });
+          const tList = await tRes.json();
+          if (Array.isArray(tList)) {
+            const items = [];
+            tList.forEach((t) => {
+              const jp = Array.isArray(t.joinedPlayers) ? t.joinedPlayers : [];
+              jp.forEach((p) => {
+                if (p.paymentStatus === 'PENDING') {
+                  items.push({ tournamentId: t.id, tournamentTitle: t.title, entryFee: p.paidAmount || t.entryFee, player: p });
+                }
+              });
+            });
+            setPendingPayments(items);
+          }
+        } catch {}
+      }
+    };
+    checkAuditAndNotifs(); else {
       fetch(`${SB_URL}/rest/v1/team_roles?select=*&username=ilike.${encodeURIComponent(savedUser.username)}`, {
         headers: {
           apikey: SB_KEY,
@@ -74,6 +108,27 @@ export default function Navbar() {
       .catch(() => {});
   }, [savedUser?.username, location.pathname]);
 
+    const handleNotifDecision = async (item, action) => {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/tournaments?id=eq.${item.tournamentId}&select=joinedPlayers`, {
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+      });
+      const rows = await r.json();
+      const currList = Array.isArray(rows) && rows[0]?.joinedPlayers ? rows[0].joinedPlayers : [];
+      const nextList = action === 'APPROVE'
+        ? currList.map((p) => (p.username === item.player.username ? { ...p, paymentStatus: 'APPROVED' } : p))
+        : currList.filter((p) => p.username !== item.player.username);
+      await fetch(`${SB_URL}/rest/v1/tournaments?id=eq.${item.tournamentId}`, {
+        method: 'PATCH',
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ joinedPlayers: nextList }),
+      });
+      setPendingPayments((prev) =>
+        prev.filter((x) => !(x.tournamentId === item.tournamentId && x.player.username === item.player.username))
+      );
+    } catch {}
+  };
+
   if (location.pathname === '/' || location.pathname === '/auth') {
     return null;
   }
@@ -99,7 +154,7 @@ export default function Navbar() {
           </Link>
 
           <nav className="hidden items-center gap-6 md:flex text-xs font-bold">
-            <NavLink
+                        <NavLink
               to="/tournaments"
               className={({ isActive }) =>
                 isActive ? 'text-amber-400' : 'text-slate-300 hover:text-white'
@@ -107,6 +162,21 @@ export default function Navbar() {
             >
               ARENA ⚔️
             </NavLink>
+            {canAuditPayments && (
+              <button
+                type="button"
+                onClick={() => setIsPaidNotifOpen(true)}
+                className="relative inline-flex items-center gap-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-black text-emerald-300 hover:bg-emerald-500/25"
+              >
+                <Bell className="h-3.5 w-3.5" />
+                <span>PAID NOTIF</span>
+                {pendingPayments.length > 0 && (
+                  <span className="ml-0.5 rounded-full bg-red-500 px-1.5 py-0.2 text-[9px] font-black text-white animate-pulse">
+                    {pendingPayments.length}
+                  </span>
+                )}
+              </button>
+            )}
             <NavLink
               to="/community"
               className={({ isActive }) =>
@@ -247,6 +317,85 @@ export default function Navbar() {
           </NavLink>
         </div>
       </nav>
+          {isPaidNotifOpen && canAuditPayments && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+          <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-emerald-400/50 bg-[#0B0D17] p-5 text-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <Bell className="h-5 w-5 text-emerald-400" />
+                <h3 className="font-gaming text-lg text-emerald-300">
+                  🔔 PAID NOTIFICATIONS ({pendingPayments.length})
+                </h3>
+              </div>
+              <button onClick={() => setIsPaidNotifOpen(false)} className="p-1 text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="mt-4 space-y-2.5 text-xs">
+              {pendingPayments.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-white/15 bg-[#070709] p-6 text-center text-slate-400">
+                  Abhi koi pending payment verification nahi hai ✓
+                </p>
+              ) : (
+                pendingPayments.map((item, idx) => (
+                  <div key={`${item.tournamentId}-${item.player.username}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#111115] p-3.5">
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => setInspectNotifUser(item.player)}
+                        className="font-gaming text-base text-amber-300 underline hover:text-amber-200"
+                      >
+                        @{item.player.username} ↗
+                      </button>
+                      <p className="mt-0.5 text-[11px] text-white">
+                        Match: <strong>{item.tournamentTitle}</strong> • Amount: <strong className="text-emerald-400">{item.entryFee}</strong>
+                      </p>
+                      <p className="text-[10px] text-slate-400">FF UID: {item.player.ffUid || 'N/A'} • Mobile: {item.player.phone || 'N/A'}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleNotifDecision(item, 'APPROVE')}
+                        className="flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 text-[10px] font-black text-black hover:bg-emerald-400"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" /> APPROVE
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleNotifDecision(item, 'REJECT')}
+                        className="flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-[10px] font-black text-white hover:bg-red-500"
+                      >
+                        <XCircle className="h-3.5 w-3.5" /> REJECT
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {inspectNotifUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md">
+          <div className="w-full max-w-sm rounded-2xl border border-amber-400/50 bg-[#0B0D17] p-5 text-xs text-white">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <span className="font-gaming text-sm text-amber-300">PLAYER DETAILS</span>
+              <button onClick={() => setInspectNotifUser(null)} className="p-1 text-slate-400 hover:text-white">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-3 space-y-1.5">
+              <p className="font-gaming text-lg text-white">{inspectNotifUser.fullName || inspectNotifUser.username}</p>
+              <p className="font-bold text-amber-400">@{inspectNotifUser.username}</p>
+              <p>FF IGN: <strong>{inspectNotifUser.ffName || 'N/A'}</strong></p>
+              <p>FF UID: <strong className="font-mono text-amber-300">{inspectNotifUser.ffUid || 'N/A'}</strong></p>
+              <p>Mobile: <strong>{inspectNotifUser.phone || 'N/A'}</strong></p>
+              <p>UPI ID: <strong className="font-mono text-emerald-400">{inspectNotifUser.upiId || 'N/A'}</strong></p>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

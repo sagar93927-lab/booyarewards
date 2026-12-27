@@ -106,7 +106,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
       categoryLabel: categoryLabel,
       specialType: formData.category === 'special' ? formData.specialChallengeType : '',
       mode: modeText,
-      entryFee: `₹${formData.entryFee}`,
+      entryFee: formData.entryFee === 'FREE' ? 'FREE' : `₹${formData.entryFee}`,
       winningReward: rewardText,
       startsIn: `${formData.matchDate} at ${formData.matchTime}`,
       matchTimestamp: Number(new Date(`${formData.matchDate}T${formData.matchTime}`).getTime()) || 0,
@@ -258,8 +258,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             <label className="text-[11px] font-bold tracking-widest text-amber-300">
               3. CHOOSE ENTRY FEE TIER (₹5 - ₹25) *
             </label>
-            <div className="grid grid-cols-5 gap-2">
-              {['5', '10', '15', '20', '25'].map((fee) => (
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">{['FREE', '5', '10', '15', '20', '25'].map((fee) => (
                 <button
                   type="button"
                   key={fee}
