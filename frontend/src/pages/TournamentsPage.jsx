@@ -1221,7 +1221,7 @@ export default function TournamentsPage() {
             <div className="mt-4 space-y-3 text-xs">
               <p>Match: <strong>{payingTournament.title}</strong></p>
               <p>Entry Fee: <strong className="text-emerald-400">{payingTournament.entryFee}</strong></p>
-              <p>Admin UPI: <strong className="font-mono text-amber-300">{ADMIN_UPI_ID}</strong></p>
+              
                             {Number(currentUser?.bonusBalance || 0) >= (parseInt(String(payingTournament.entryFee).replace(/\D/g, ''), 10) || 0) && (
                 <button
                   type="button"
