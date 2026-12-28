@@ -28,6 +28,7 @@ import {
 import CreateTournamentModal from '../components/CreateTournamentModal';
 
 const CATEGORIES_DATA = {
+  all: { id: 'all', title: 'ALL TOURNAMENTS', badge: '🔥 ALL LIVE', icon: Sparkles },
   per_kill: { id: 'per_kill', title: 'PER KILL EARN', badge: '🎯 KILL & EARN', icon: Target },
   last_zone: { id: 'last_zone', title: 'LAST ZONE SURVIVAL', badge: '🛡️ ZERO KILL', icon: Shield },
   esport_pressure: { id: 'esport_pressure', title: 'ESPORT PRESSURE', badge: '🔥 PRO LOBBY', icon: Flame },
@@ -63,7 +64,7 @@ export default function TournamentsPage() {
   const [tournaments, setTournaments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [matchStatusTab, setMatchStatusTab] = useState('ACTIVE');
-  const [selectedCategory, setSelectedCategory] = useState('per_kill');
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedTier, setSelectedTier] = useState('All');
   const [isCreatorOpen, setIsCreatorOpen] = useState(false);
   const [accessAlert, setAccessAlert] = useState('');
@@ -418,7 +419,7 @@ export default function TournamentsPage() {
   const filteredMatches = tournaments.filter((t) => {
     if ((t.status || 'ACTIVE') !== matchStatusTab) return false;
     if (matchStatusTab === 'ACTIVE') {
-      if ((t.categoryKey || 'per_kill') !== selectedCategory) return false;
+      if (selectedCategory !== 'all' && (t.categoryKey || 'per_kill') !== selectedCategory) return false;
       if (selectedTier !== 'All') {
         const numericFee = parseInt(String(t.entryFee).replace(/\D/g, ''), 10) || 0;
         if (numericFee !== Number(selectedTier)) return false;
@@ -539,7 +540,7 @@ export default function TournamentsPage() {
         )}
 
         {/* COMPACT 7-FORMAT STRIP (MOBILE SWIPE + DESKTOP 7-COL GRID) */}
-        <div className="mt-3.5 flex gap-2 overflow-x-auto pb-1 scrollbar-none lg:grid lg:grid-cols-7 lg:overflow-visible">
+        <div className="mt-3.5 flex gap-2 overflow-x-auto pb-1 scrollbar-none lg:grid lg:grid-cols-8 lg:overflow-visible">
           {Object.values(CATEGORIES_DATA).map((cat) => {
             const Icon = cat.icon;
             const isSelected = selectedCategory === cat.id;
@@ -550,7 +551,7 @@ export default function TournamentsPage() {
                   setSelectedCategory(cat.id);
                   setSelectedTier('All');
                 }}
-                className={`flex min-w-[136px] shrink-0 flex-col justify-between rounded-xl border px-3 py-2 text-left transition active:scale-95 lg:min-w-0 ${
+                className={`flex min-w-[122px] shrink-0 flex-col justify-between rounded-xl border px-3 py-2 text-left transition active:scale-95 lg:min-w-0 ${
                   isSelected
                     ? 'border-amber-400 bg-gradient-to-br from-amber-500/25 to-yellow-500/10 text-white shadow-[0_0_15px_rgba(250,204,21,0.2)]'
                     : 'border-white/10 bg-[#0A0A0D]/95 text-slate-400 hover:border-white/25'
