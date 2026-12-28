@@ -138,6 +138,31 @@ export default function QueriesPage() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length, selectedThreadUser]);
 
+    useEffect(() => {
+    if (isQuerySolver() && selectedThreadUser) {
+      const hasUnread = messages.some(
+        (m) => m.username === selectedThreadUser && m.senderRole === 'user' && !m.isReadBySolver
+      );
+      if (hasUnread) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.username === selectedThreadUser && m.senderRole === 'user'
+              ? { ...m, isReadBySolver: true }
+              : m
+          )
+        );
+        fetch(
+          `${SB_URL}/rest/v1/queries_dm?username=eq.${encodeURIComponent(selectedThreadUser)}&senderRole=eq.user`,
+          {
+            method: 'PATCH',
+            headers: SB_HEADERS,
+            body: JSON.stringify({ isReadBySolver: true }),
+          }
+        ).catch(() => {});
+      }
+    }
+  }, [selectedThreadUser, messages.length]);
+
   if (!currentUser) return null;
 
   const isUserBlocked = (uname) =>
@@ -277,7 +302,7 @@ export default function QueriesPage() {
         lastText: m.text || (m.mediaType ? `📎 Sent a ${m.mediaType}` : ''),
         lastTime: m.createdAt || '',
         isSolved: Boolean(m.isSolved),
-        unreadFromUser: m.senderRole === 'user' && !m.isSolved,
+        unreadFromUser: m.senderRole === 'user' && !m.isReadBySolver,
       });
     });
   }

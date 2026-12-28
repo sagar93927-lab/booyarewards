@@ -99,14 +99,21 @@ export default function Navbar() {
       }
 
       try {
-        const mr = await fetch(
-          `${SB_URL}/rest/v1/queries_dm?select=id,senderRole,isReadByUser&username=eq.${encodeURIComponent(savedUser.username)}`,
-          { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }
-        );
-        const msgs = await mr.json();
-        setHasUnreadDm(
-          Boolean(Array.isArray(msgs) && msgs.some((m) => m.senderRole === 'solver' && !m.isReadByUser))
-        );
+        if (solver) {
+          const mr = await fetch(
+            `${SB_URL}/rest/v1/queries_dm?select=id&senderRole=eq.user&isReadBySolver=eq.false`,
+            { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }
+          );
+          const unreadRows = await mr.json();
+          setHasUnreadDm(Boolean(Array.isArray(unreadRows) && unreadRows.length > 0));
+        } else {
+          const mr = await fetch(
+            `${SB_URL}/rest/v1/queries_dm?select=id&username=eq.${encodeURIComponent(savedUser.username)}&senderRole=eq.solver&isReadByUser=eq.false`,
+            { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }
+          );
+          const unreadRows = await mr.json();
+          setHasUnreadDm(Boolean(Array.isArray(unreadRows) && unreadRows.length > 0));
+        }
       } catch {}
     };
 
@@ -191,7 +198,7 @@ export default function Navbar() {
             <NavLink to="/queries" className={({ isActive }) => (isActive ? 'text-amber-400' : 'text-slate-300 hover:text-white')}>
               <span className="relative inline-flex items-center gap-1.5">
                 {supportTabLabel}
-                {hasUnreadDm && !isQuerySolver && <span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-ping" />}
+                {hasUnreadDm && <span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-ping" />}
               </span>
             </NavLink>
 
@@ -258,7 +265,7 @@ export default function Navbar() {
           <NavLink to="/queries" className={({ isActive }) => `relative flex flex-col items-center py-1.5 text-[10px] font-bold ${isActive ? 'text-amber-400' : 'text-slate-400'}`}>
             <HelpCircle className="h-4 w-4" />
             <span>{mobileSupportLabel}</span>
-            {hasUnreadDm && !isQuerySolver && <span className="absolute right-4 top-1 h-2 w-2 rounded-full bg-red-500 animate-ping" />}
+            {hasUnreadDm && <span className="absolute right-4 top-1 h-2 w-2 rounded-full bg-red-500 animate-ping" />}
           </NavLink>
 
           <NavLink to="/leaderboards" className={({ isActive }) => `flex flex-col items-center py-1.5 text-[10px] font-bold ${isActive ? 'text-amber-400' : 'text-slate-400'}`}>
