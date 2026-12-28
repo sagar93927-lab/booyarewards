@@ -1,3 +1,4 @@
+import BooyaAiCommander from './components/BooyaAiCommander';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -14,6 +15,7 @@ export default function App() {
     <BrowserRouter>
       <div className="flex min-h-screen flex-col bg-[#040712] pb-16 text-white md:pb-0">
         <Navbar />
+        <BooyaAiCommander />
         <main className="flex-1">
           <Routes>
             <Route path="/" element={localStorage.getItem("booyarewards_user") ? <Navigate to="/tournaments" replace /> : <HomePage />} />

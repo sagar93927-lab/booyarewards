@@ -274,7 +274,7 @@ export default function TournamentsPage() {
       qrPreview: currentUser.qrPreview || '',
       phone: currentUser.phone || '',
       paidAmount: target.entryFee || '₹0', isCreator: Boolean(currentUser.isCreator),
-      paymentStatus: 'PENDING',
+      paymentStatus: 'PENDING', joinedAt: Date.now(),
     };
 
     const existingJoined = Array.isArray(target.joinedPlayers) ? target.joinedPlayers : [];
