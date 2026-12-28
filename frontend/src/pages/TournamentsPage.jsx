@@ -62,7 +62,7 @@ export default function TournamentsPage() {
   const [tournaments, setTournaments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [matchStatusTab, setMatchStatusTab] = useState('ACTIVE');
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState('PER KILL EARN');
   const [selectedTier, setSelectedTier] = useState('All');
   const [isCreatorOpen, setIsCreatorOpen] = useState(false);
   const [accessAlert, setAccessAlert] = useState('');

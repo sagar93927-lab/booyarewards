@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { CheckCircle2, Sparkles, Users, X } from 'lucide-react';
 
 const CATEGORIES = [
-  { id: 'last_zone', label: '1. Last Zone Survival (Zero Kill / Only Survival)' },
-  { id: 'per_kill', label: '2. Per Kill Mode (Kill & Earn)' },
-  { id: 'hybrid', label: '3. Survival + Per Kill (Hybrid Mode)' },
-  { id: 'special', label: '4. Special Challenge (Fist / Sniper / Headshot Only)' },
-  { id: 'maha_tandav', label: '5. 6v6 Maha Tandav (Double Cash Prize)' },
+  { id: 'PER KILL EARN', label: 'PER KILL EARN', badge: 'KILL & EARN', defaultFee: '10', defaultPrize: '₹8 / Kill' },
+  { id: 'LAST ZONE SURVIVAL', label: 'LAST ZONE SURVIVAL', badge: 'ZERO KILL / HEAL', defaultFee: '15', defaultPrize: '₹150' },
+  { id: 'ESPORT PRESSURE', label: 'ESPORT PRESSURE', badge: 'PRO LOBBY', defaultFee: '20', defaultPrize: '₹200' },
+  { id: '6V6 MAHA TANDAV', label: '6V6 MAHA TANDAV', badge: 'CLASH 6V6', defaultFee: '15', defaultPrize: '₹135' },
+  { id: '4V4 SQUAD', label: '4V4 SQUAD', badge: 'CLASH 4V4', defaultFee: '10', defaultPrize: '₹60' },
+  { id: 'YT GAMERS ESPORT PRESSURE', label: 'YT GAMERS ESPORT PRESSURE', badge: 'CREATOR CUP', defaultFee: '25', defaultPrize: '₹250' },
+  { id: 'SPECIAL FIGHT', label: 'SPECIAL FIGHT', badge: 'CUSTOM RULES', defaultFee: '10', defaultPrize: '₹90' },
 ];
 
 const SUPABASE_URL = 'https://mpunhsycpsawxgznwnjh.supabase.co';
@@ -17,7 +19,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
     title: '',
     game: 'Free Fire',
     teamMode: 'Squad (4v4)',
-    category: 'last_zone',
+    category: 'PER KILL EARN',
     specialChallengeType: 'Fist Fight Only (Mukka Fight)',
     entryFee: '15',
     customPrizeText: '',
