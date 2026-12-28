@@ -2,16 +2,16 @@ import { useState } from 'react';
 import { CheckCircle2, Sparkles, Users, X } from 'lucide-react';
 
 const CATEGORIES = [
-  { id: 'PER KILL EARN', label: 'PER KILL EARN', badge: 'KILL & EARN', defaultFee: '10', defaultPrize: '₹8 / Kill' },
-  { id: 'LAST ZONE SURVIVAL', label: 'LAST ZONE SURVIVAL', badge: 'ZERO KILL / HEAL', defaultFee: '15', defaultPrize: '₹150' },
-  { id: 'ESPORT PRESSURE', label: 'ESPORT PRESSURE', badge: 'PRO LOBBY', defaultFee: '20', defaultPrize: '₹200' },
-  { id: '6V6 MAHA TANDAV', label: '6V6 MAHA TANDAV', badge: 'CLASH 6V6', defaultFee: '15', defaultPrize: '₹135' },
-  { id: '4V4 SQUAD', label: '4V4 SQUAD', badge: 'CLASH 4V4', defaultFee: '10', defaultPrize: '₹60' },
-  { id: 'YT GAMERS ESPORT PRESSURE', label: 'YT GAMERS ESPORT PRESSURE', badge: 'CREATOR CUP', defaultFee: '25', defaultPrize: '₹250' },
-  { id: 'SPECIAL FIGHT', label: 'SPECIAL FIGHT', badge: 'CUSTOM RULES', defaultFee: '10', defaultPrize: '₹90' },
+  { id: 'per_kill', label: 'PER KILL EARN', badge: '🎯 KILL & EARN', defaultSlots: 48 },
+  { id: 'last_zone', label: 'LAST ZONE SURVIVAL', badge: '🛡️ ZERO KILL / HEAL', defaultSlots: 48 },
+  { id: 'esport_pressure', label: 'ESPORT PRESSURE', badge: '🔥 PRO LOBBY', defaultSlots: 48 },
+  { id: 'maha_tandav', label: '6V6 MAHA TANDAV', badge: '⚡ CLASH 6V6', defaultSlots: 12 },
+  { id: 'squad_4v4', label: '4V4 SQUAD', badge: '👥 CLASH 4V4', defaultSlots: 8 },
+  { id: 'yt_esport', label: 'YT GAMERS ESPORT PRESSURE', badge: '🏆 CREATOR CUP', defaultSlots: 48 },
+  { id: 'special', label: 'SPECIAL FIGHT', badge: '🥊 CUSTOM RULES', defaultSlots: 48 },
 ];
 
-const SUPABASE_URL = 'https://mpunhsycpsawxgznwnjh.supabase.co';
+const SUPABASE_URL = 'https://supabase.co';
 const SUPABASE_KEY = 'sb_publishable_xLAI-ML8s3YTs6VgI3tL9A_C6YOFHmc';
 
 export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
@@ -19,11 +19,11 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
     title: '',
     game: 'Free Fire',
     teamMode: 'Squad (4v4)',
-    category: 'PER KILL EARN',
+    category: 'per_kill',
     specialChallengeType: 'Fist Fight Only (Mukka Fight)',
     entryFee: '15',
     customPrizeText: '',
-    perKillAmount: '10',
+    perKillAmount: '8',
     matchDate: '',
     matchTime: '20:00',
     roomPassword: '',
@@ -77,28 +77,21 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
       return;
     }
 
-    let categoryLabel = 'Last Zone Survival';
+    const selectedCatObj = CATEGORIES.find((c) => c.id === formData.category) || CATEGORIES[0];
+    let categoryLabel = selectedCatObj.label;
     let modeText = formData.teamMode || 'Squad (4v4)';
     let rewardText = formData.customPrizeText.trim() || 'AS PER POSTER DETAILS 🏆';
 
     if (formData.category === 'per_kill') {
-      categoryLabel = 'Per Kill Mode';
-      
       if (!formData.customPrizeText.trim()) {
         rewardText = `₹${formData.perKillAmount} / Kill Direct Payout 🎯`;
       }
-    } else if (formData.category === 'hybrid') {
-      categoryLabel = 'Survival + Per Kill';
-      
-      if (!formData.customPrizeText.trim()) {
-        rewardText = `₹${formData.perKillAmount}/Kill + Booyah Bonus 💰`;
-      }
     } else if (formData.category === 'special') {
-      categoryLabel = `Special: ${formData.specialChallengeType}`;
-      
+      categoryLabel = `SPECIAL FIGHT: ${formData.specialChallengeType}`;
     } else if (formData.category === 'maha_tandav') {
-      categoryLabel = '6v6 Maha Tandav';
-      modeText = formData.teamMode || '6v6 Team';
+      modeText = '6v6 Team';
+    } else if (formData.category === 'squad_4v4') {
+      modeText = '4v4 Squad';
     }
 
     const newTournament = {
@@ -198,7 +191,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
                     setFormData({
                       ...formData,
                       category: cat.id,
-                      maxSlots: cat.id === 'maha_tandav' ? 12 : formData.maxSlots,
+                      maxSlots: cat.defaultSlots,
                     })
                   }
                   className={`rounded-xl border p-3 text-left text-xs font-bold transition ${
@@ -214,7 +207,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
 
             {formData.category === 'special' && (
               <div className="mt-2 rounded-lg bg-black/40 p-2.5">
-                <label className="mb-1 block text-[11px] font-bold text-amber-300">Special Rule:</label>
+                <label className="mb-1 block text-[11px] font-bold text-amber-300">Special Fight Rule:</label>
                 <select
                   value={formData.specialChallengeType}
                   onChange={(e) => setFormData({ ...formData, specialChallengeType: e.target.value })}
@@ -229,7 +222,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
             )}
           </div>
 
-                    <div className="space-y-2.5 rounded-xl border border-sky-500/30 bg-[#060913] p-4">
+          <div className="space-y-2.5 rounded-xl border border-sky-500/30 bg-[#060913] p-4">
             <label className="text-[11px] font-bold tracking-widest text-sky-300">
               1B. SELECT TEAM TYPE (SOLO / DUO / SQUAD) *
             </label>
@@ -259,7 +252,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
               type="text"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              placeholder="e.g., LAST ZONE SURVIVAL BERMUDA 🔥"
+              placeholder="e.g., PER KILL EARN BERMUDA 🔥"
               className="w-full rounded-xl border border-white/15 bg-[#0B0D17] px-4 py-2.5 text-xs font-semibold text-white outline-none focus:border-amber-400"
             />
             <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-amber-500/30 bg-[#0B0D17] p-3 transition hover:border-amber-400">
@@ -281,9 +274,10 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
 
           <div className="space-y-3 rounded-xl border border-white/10 bg-[#060913] p-4">
             <label className="text-[11px] font-bold tracking-widest text-amber-300">
-              3. CHOOSE ENTRY FEE TIER (₹5 - ₹25) *
+              3. CHOOSE ENTRY FEE TIER (FREE / ₹5 - ₹25) *
             </label>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">{['FREE', '5', '10', '15', '20', '25'].map((fee) => (
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              {['FREE', '5', '10', '15', '20', '25'].map((fee) => (
                 <button
                   type="button"
                   key={fee}
@@ -294,12 +288,12 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
                       : 'border border-white/10 bg-[#0B0D17] text-slate-300'
                   }`}
                 >
-                  ₹{fee}
+                  {fee === 'FREE' ? 'FREE' : `₹${fee}`}
                 </button>
               ))}
             </div>
 
-            {(formData.category === 'per_kill' || formData.category === 'hybrid') && (
+            {formData.category === 'per_kill' && (
               <div>
                 <label className="mb-1 block text-xs font-bold text-amber-300">Per Kill Payout (₹):</label>
                 <input
@@ -345,7 +339,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
               5. MAX PLAYERS / ROOM SLOTS LIMIT *
             </label>
             <div className="flex flex-wrap items-center gap-2">
-              {[12, 24, 32, 48].map((slotCount) => (
+              {[8, 12, 24, 48].map((slotCount) => (
                 <button
                   type="button"
                   key={slotCount}

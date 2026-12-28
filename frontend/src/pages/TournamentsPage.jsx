@@ -28,12 +28,13 @@ import {
 import CreateTournamentModal from '../components/CreateTournamentModal';
 
 const CATEGORIES_DATA = {
-  all: { id: 'all', title: 'All Matches', badge: '🔥 ALL FORMATS', icon: Trophy },
-  last_zone: { id: 'last_zone', title: 'Last Zone Survival', badge: '🛡️ ZERO KILL / HEAL', icon: Shield },
-  per_kill: { id: 'per_kill', title: 'Per Kill Mode', badge: '🎯 KILL & EARN', icon: Target },
-  hybrid: { id: 'hybrid', title: 'Survival + Per Kill', badge: '🔥 HYBRID ARENA', icon: Flame },
-  special: { id: 'special', title: 'Special Challenge Modes', badge: '🥊 CUSTOM RULES', icon: Swords },
-  maha_tandav: { id: 'maha_tandav', title: '6v6 Maha Tandav', badge: '⚡ DOUBLE CASH PRIZE', icon: Zap },
+  per_kill: { id: 'per_kill', title: 'PER KILL EARN', badge: '🎯 KILL & EARN', icon: Target },
+  last_zone: { id: 'last_zone', title: 'LAST ZONE SURVIVAL', badge: '🛡️ ZERO KILL', icon: Shield },
+  esport_pressure: { id: 'esport_pressure', title: 'ESPORT PRESSURE', badge: '🔥 PRO LOBBY', icon: Flame },
+  maha_tandav: { id: 'maha_tandav', title: '6V6 MAHA TANDAV', badge: '⚡ CLASH 6V6', icon: Zap },
+  squad_4v4: { id: 'squad_4v4', title: '4V4 SQUAD', badge: '👥 CLASH 4V4', icon: Users },
+  yt_esport: { id: 'yt_esport', title: 'YT GAMERS ESPORT PRESSURE', badge: '🏆 CREATOR CUP', icon: Trophy },
+  special: { id: 'special', title: 'SPECIAL FIGHT', badge: '🥊 CUSTOM RULES', icon: Swords },
 };
 
 const ENTRY_TIERS = [
@@ -62,7 +63,7 @@ export default function TournamentsPage() {
   const [tournaments, setTournaments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [matchStatusTab, setMatchStatusTab] = useState('ACTIVE');
-  const [selectedCategory, setSelectedCategory] = useState('PER KILL EARN');
+  const [selectedCategory, setSelectedCategory] = useState('per_kill');
   const [selectedTier, setSelectedTier] = useState('All');
   const [isCreatorOpen, setIsCreatorOpen] = useState(false);
   const [accessAlert, setAccessAlert] = useState('');
@@ -417,7 +418,7 @@ export default function TournamentsPage() {
   const filteredMatches = tournaments.filter((t) => {
     if ((t.status || 'ACTIVE') !== matchStatusTab) return false;
     if (matchStatusTab === 'ACTIVE') {
-      if (selectedCategory !== 'all' && (t.categoryKey || 'last_zone') !== selectedCategory) return false;
+      if ((t.categoryKey || 'per_kill') !== selectedCategory) return false;
       if (selectedTier !== 'All') {
         const numericFee = parseInt(String(t.entryFee).replace(/\D/g, ''), 10) || 0;
         if (numericFee !== Number(selectedTier)) return false;
@@ -537,75 +538,75 @@ export default function TournamentsPage() {
           </div>
         )}
 
-        {/* LIVE vs FINISHED TOGGLE */}
-        <div className="mt-4 flex gap-2 rounded-xl border border-white/10 bg-[#0A0A0D] p-1.5">
-          <button
-            onClick={() => setMatchStatusTab('ACTIVE')}
-            className={`flex-1 rounded-lg py-2.5 text-xs font-black transition ${
-              matchStatusTab === 'ACTIVE' ? 'bg-amber-400 text-black shadow' : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            🔥 LIVE & UPCOMING MATCHES
-          </button>
-          <button
-            onClick={() => setMatchStatusTab('ENDED')}
-            className={`flex-1 rounded-lg py-2.5 text-xs font-black transition ${
-              matchStatusTab === 'ENDED' ? 'bg-amber-400 text-black shadow' : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            🏁 FINISHED / ENDED MATCHES
-          </button>
+        {/* COMPACT 7-FORMAT STRIP (MOBILE SWIPE + DESKTOP 7-COL GRID) */}
+        <div className="mt-3.5 flex gap-2 overflow-x-auto pb-1 scrollbar-none lg:grid lg:grid-cols-7 lg:overflow-visible">
+          {Object.values(CATEGORIES_DATA).map((cat) => {
+            const Icon = cat.icon;
+            const isSelected = selectedCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                onClick={() => {
+                  setSelectedCategory(cat.id);
+                  setSelectedTier('All');
+                }}
+                className={`flex min-w-[136px] shrink-0 flex-col justify-between rounded-xl border px-3 py-2 text-left transition active:scale-95 lg:min-w-0 ${
+                  isSelected
+                    ? 'border-amber-400 bg-gradient-to-br from-amber-500/25 to-yellow-500/10 text-white shadow-[0_0_15px_rgba(250,204,21,0.2)]'
+                    : 'border-white/10 bg-[#0A0A0D]/95 text-slate-400 hover:border-white/25'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between gap-1">
+                  <span className={`rounded p-1 ${isSelected ? 'bg-amber-400 text-black' : 'bg-white/5 text-amber-400'}`}>
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="truncate text-[8px] font-black tracking-wider text-amber-300/90">{cat.badge}</span>
+                </div>
+                <p className="font-gaming mt-1.5 line-clamp-1 text-xs text-white">{cat.title}</p>
+              </button>
+            );
+          })}
         </div>
 
-        {matchStatusTab === 'ACTIVE' && (
-          <>
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-              {Object.values(CATEGORIES_DATA).map((cat) => {
-                const Icon = cat.icon;
-                const isSelected = selectedCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => {
-                      setSelectedCategory(cat.id);
-                      setSelectedTier('All');
-                    }}
-                    className={`flex flex-col items-start justify-between rounded-xl border p-3 text-left transition active:scale-95 ${
-                      isSelected
-                        ? 'border-amber-400 bg-gradient-to-br from-amber-500/20 to-yellow-500/10 text-white'
-                        : 'border-white/10 bg-[#0A0A0D] text-slate-400 hover:border-white/20'
-                    }`}
-                  >
-                    <div className="flex w-full items-center justify-between">
-                      <Icon className={`h-4 w-4 ${isSelected ? 'text-amber-400' : 'text-slate-500'}`} />
-                      {isSelected && <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />}
-                    </div>
-                    <div className="mt-2">
-                      <p className="text-[10px] font-bold text-slate-400">{cat.badge}</p>
-                      <p className="font-gaming mt-0.5 text-xs text-white sm:text-sm">{cat.title}</p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+        {/* COMPACT ENTRY TIERS + DEDICATED LIVE / ENDED STATUS SWITCH */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0A0A0D]/95 px-2.5 py-2">
+          <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
+            {ENTRY_TIERS.map((tier) => (
+              <button
+                key={tier.id}
+                onClick={() => setSelectedTier(tier.id)}
+                className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold transition active:scale-95 ${
+                  selectedTier === tier.id
+                    ? 'bg-amber-400 text-black shadow'
+                    : 'bg-[#111115] text-slate-300 hover:text-white'
+                }`}
+              >
+                {tier.label}
+              </button>
+            ))}
+          </div>
 
-            <div className="mt-4 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-              {ENTRY_TIERS.map((tier) => (
-                <button
-                  key={tier.id}
-                  onClick={() => setSelectedTier(tier.id)}
-                  className={`shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition active:scale-95 ${
-                    selectedTier === tier.id
-                      ? 'border border-amber-400 bg-amber-400 text-black'
-                      : 'border border-white/10 bg-[#0A0A0D] text-slate-300 hover:border-white/25'
-                  }`}
-                >
-                  {tier.label}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+          <div className="ml-auto flex items-center gap-1 rounded-lg border border-white/10 bg-[#111115] p-1 text-[10px] font-black">
+            <button
+              type="button"
+              onClick={() => setMatchStatusTab('ACTIVE')}
+              className={`rounded-md px-2.5 py-1 transition ${
+                matchStatusTab === 'ACTIVE' ? 'bg-amber-400 text-black' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              🔥 LIVE
+            </button>
+            <button
+              type="button"
+              onClick={() => setMatchStatusTab('ENDED')}
+              className={`rounded-md px-2.5 py-1 transition ${
+                matchStatusTab === 'ENDED' ? 'bg-amber-400 text-black' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              🏁 ENDED
+            </button>
+          </div>
+        </div>
 
         {/* Matches Grid */}
         <div className="mt-6">
