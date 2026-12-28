@@ -6,8 +6,7 @@ import {
   ImagePlus,
   KeyRound,
   MessageSquare,
-  Send,
-  ShieldAlert,
+  Send, Plus, Image as ImageIcon, ShieldAlert,
   Sparkles,
   Trash2,
   Trophy,
@@ -112,7 +111,7 @@ export default function BooyaAiCommander() {
       text: '🤖 Hello! Main BOOYA AI hoon. Tournament rules, joining steps, ya prize distribution ke baare mein kuch bhi poochein!',
     },
   ]);
-  const [userPrompt, setUserPrompt] = useState('');
+  const [userPrompt, setUserPrompt] = useState(''); const [chatAttachment, setChatAttachment] = useState('');
 
   const currentUser = (() => {
     try {
@@ -366,13 +365,41 @@ export default function BooyaAiCommander() {
     } catch {}
   };
 
+    const buildSmartReply = (rawQ) => {
+    const q = rawQ.toLowerCase();
+    const activeMatches = tournaments.filter((t) => (t.status || 'ACTIVE') === 'ACTIVE');
+
+    if (q.includes('live') || q.includes('match') || q.includes('abhi') || q.includes('kitne')) {
+      if (activeMatches.length === 0) {
+        return '⏳ Abhi koi live match schedule nahi hai, par BOOYA AI aur Host Team jald hi naya match publish karne wale hain!';
+      }
+      const listTxt = activeMatches
+        .slice(0, 5)
+        .map((m) => `• ${m.title} (${m.mode}) — Entry: ${m.entryFee} | Slots: ${(m.joinedPlayers || []).length}/${m.maxSlots || 48}`)
+        .join('\n');
+      return `🔥 Abhi ${activeMatches.length} Live Matches chal rahe hain:\n${listTxt}\n\nArena page par jaakar apna slot book karein!`;
+    }
+
+    if (isStaffCommander() && (q.includes('profit') || q.includes('kamai') || q.includes('hisab'))) {
+      let totalCol = 0;
+      activeMatches.forEach((m) => {
+        const fee = parseInt(String(m.entryFee || '0').replace(/\D/g, ''), 10) || 0;
+        totalCol += fee * (Array.isArray(m.joinedPlayers) ? m.joinedPlayers.length : 0);
+      });
+      const profit = Math.round(totalCol * 0.25);
+      return `📊 Live Staff Report:\n• Active Matches: ${activeMatches.length}\n• Total Collection: ₹${totalCol}\n• Prize Budget (75%): ₹${totalCol - profit}\n• Your Net Profit (25%): ₹${profit}`;
+    }
+
+    return answerUserQuestion(rawQ);
+  };
+
   const handleUserAskAi = (e) => {
     e.preventDefault();
     if (!userPrompt.trim()) return;
-    const reply = answerUserQuestion(userPrompt);
+    const reply = userPrompt.trim() ? buildSmartReply(userPrompt) : "📸 Screenshot mil gaya! BOOYA AI ne aapki image note kar li hai — agar payment ya match issue hai toh team jald verify karegi.";
     setChatHistory((prev) => [
       ...prev,
-      { sender: 'user', text: userPrompt.trim() },
+      { sender: 'user', text: userPrompt.trim(), image: chatAttachment },
       { sender: 'ai', text: reply },
     ]);
     setUserPrompt('');
@@ -703,21 +730,45 @@ export default function BooyaAiCommander() {
                             : 'border border-white/10 bg-[#111115] text-slate-100'
                         }`}
                       >
-                        {m.text}
+                        {m.image && <img src={m.image} alt="Uploaded" className="mb-1.5 max-h-44 rounded-xl object-contain" />}{m.text}
                       </div>
                     ))}
                   </div>
-                  <form onSubmit={handleUserAskAi} className="mt-3 flex gap-2 border-t border-white/10 pt-2.5">
+                                    {chatAttachment && (
+                    <div className="mt-2 flex items-center justify-between rounded-xl border border-amber-400/40 bg-[#111115] px-3 py-1.5 text-[11px] text-emerald-300">
+                      <span>📎 Photo Attached ✓</span>
+                      <button type="button" onClick={() => setChatAttachment('')} className="text-red-400">✕</button>
+                    </div>
+                  )}
+                  <form onSubmit={handleUserAskAi} className="mt-2.5 flex items-center gap-2 border-t border-white/10 pt-2.5">
+                    <label
+                      title="Attach Photo / Screenshot"
+                      className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-amber-400/40 bg-amber-400/15 text-amber-300 hover:bg-amber-400 hover:text-black"
+                    >
+                      <Plus className="h-4 w-4" />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          const r = new FileReader();
+                          r.onloadend = () => setChatAttachment(r.result);
+                          r.readAsDataURL(f);
+                        }}
+                        className="hidden"
+                      />
+                    </label>
                     <input
                       type="text"
                       value={userPrompt}
                       onChange={(e) => setUserPrompt(e.target.value)}
-                      placeholder="Ask about Per Kill, Survival, 6v6, or how to join..."
+                      placeholder="Ask AI anything or attach photo with + ..."
                       className="flex-1 rounded-full border border-white/15 bg-[#070709] px-4 py-2 text-xs text-white outline-none focus:border-amber-400"
                     />
                     <button
                       type="submit"
-                      className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-black"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-400 text-black"
                     >
                       <Send className="h-4 w-4" />
                     </button>
