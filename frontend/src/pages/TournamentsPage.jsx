@@ -273,7 +273,7 @@ export default function TournamentsPage() {
       upiId: currentUser.upiId || '',
       qrPreview: currentUser.qrPreview || '',
       phone: currentUser.phone || '',
-      paidAmount: target.entryFee || '₹0',
+      paidAmount: target.entryFee || '₹0', isCreator: Boolean(currentUser.isCreator),
       paymentStatus: 'PENDING',
     };
 
@@ -716,7 +716,7 @@ export default function TournamentsPage() {
                                   setPayoutMsg('');
                                   setSelectedPlayerProfile(player);
                                 }}
-                                className="flex w-24 shrink-0 flex-col items-center rounded-xl border border-white/10 bg-[#111115] p-2 text-center hover:border-amber-400/60"
+                                className={`flex w-24 shrink-0 flex-col items-center rounded-xl border p-2 text-center ${player.isCreator ? "border-red-500 bg-gradient-to-b from-red-600/25 to-amber-500/15 shadow-[0_0_12px_rgba(239,68,68,0.4)]" : "border-white/10 bg-[#111115] hover:border-amber-400/60"}`}
                               >
                                 {player.dpPreview ? (
                                   <img src={player.dpPreview} alt={player.username} className="h-11 w-11 rounded-full border border-amber-400/50 object-cover" />
@@ -726,7 +726,7 @@ export default function TournamentsPage() {
                                   </div>
                                 )}
                                 <p className="mt-1.5 w-full truncate text-[10px] font-bold text-white">@{player.username}</p>
-                                <span className="mt-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-[8px] font-bold text-amber-300">Profile</span>
+                                {player.isCreator ? <span className="mt-1 rounded bg-red-600 px-1.5 py-0.5 text-[8px] font-black text-white">🎥 CREATOR</span> : <span className="mt-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-[8px] font-bold text-amber-300">Profile</span>}
                               </button>
                             ))}
                           </div>

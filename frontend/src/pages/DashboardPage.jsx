@@ -455,6 +455,23 @@ export default function DashboardPage() {
     fetchPlayers(searchQuery);
   };
 
+    const handleToggleCreatorBadge = async (targetUser) => {
+    if (!isMainDeveloper() || !targetUser) return;
+    const nextVal = !Boolean(targetUser.isCreator);
+    try {
+      const res = await fetch(`${SB_URL}/rest/v1/users?username=eq.${encodeURIComponent(targetUser.username)}`, {
+        method: 'PATCH',
+        headers: SB_HEADERS,
+        body: JSON.stringify({ isCreator: nextVal }),
+      });
+      if (res.ok) {
+        const updated = { ...targetUser, isCreator: nextVal };
+        setViewingPlayer(updated);
+        setSearchResults((prev) => prev.map((u) => (u.username === updated.username ? updated : u)));
+      }
+    } catch {}
+  };
+
   const handleSendPayout = async () => {
     if (!viewingPlayer) return;
     setPayoutSuccess('');
@@ -743,6 +760,19 @@ export default function DashboardPage() {
                       </span>
                     )}
 
+                                        {isInspectingOther && isMainDeveloper() && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleCreatorBadge(activeProfile)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-[11px] font-black shadow transition ${
+                          activeProfile.isCreator
+                            ? 'border border-red-400 bg-red-600 text-white'
+                            : 'border border-amber-400/50 bg-amber-500/20 text-amber-300 hover:bg-amber-400 hover:text-black'
+                        }`}
+                      >
+                        {activeProfile.isCreator ? '🎥 YT CREATOR ACTIVE ✓' : '🎥 GIVE YT CREATOR TAG'}
+                      </button>
+                    )}
                     {isInspectingOther && canSolveQueries() && (<button type="button" onClick={() => navigate("/queries?dm=" + encodeURIComponent(activeProfile.username))} className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-1.5 text-[11px] font-black text-black shadow hover:bg-amber-300">💬 SEND DIRECT DM</button>)} {!isInspectingOther && (
                       <button
                         onClick={handleOpenEditForm}
