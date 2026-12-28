@@ -16,6 +16,7 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
   const [formData, setFormData] = useState({
     title: '',
     game: 'Free Fire',
+    teamMode: 'Squad (4v4)',
     category: 'last_zone',
     specialChallengeType: 'Fist Fight Only (Mukka Fight)',
     entryFee: '15',
@@ -75,27 +76,27 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
     }
 
     let categoryLabel = 'Last Zone Survival';
-    let modeText = 'Squad (4v4)';
+    let modeText = formData.teamMode || 'Squad (4v4)';
     let rewardText = formData.customPrizeText.trim() || 'AS PER POSTER DETAILS 🏆';
 
     if (formData.category === 'per_kill') {
       categoryLabel = 'Per Kill Mode';
-      modeText = 'Solo / Squad';
+      
       if (!formData.customPrizeText.trim()) {
         rewardText = `₹${formData.perKillAmount} / Kill Direct Payout 🎯`;
       }
     } else if (formData.category === 'hybrid') {
       categoryLabel = 'Survival + Per Kill';
-      modeText = 'Squad (4v4)';
+      
       if (!formData.customPrizeText.trim()) {
         rewardText = `₹${formData.perKillAmount}/Kill + Booyah Bonus 💰`;
       }
     } else if (formData.category === 'special') {
       categoryLabel = `Special: ${formData.specialChallengeType}`;
-      modeText = 'Custom Rules';
+      
     } else if (formData.category === 'maha_tandav') {
       categoryLabel = '6v6 Maha Tandav';
-      modeText = '6v6 Team';
+      modeText = formData.teamMode || '6v6 Team';
     }
 
     const newTournament = {
@@ -224,6 +225,28 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreated }) {
                 </select>
               </div>
             )}
+          </div>
+
+                    <div className="space-y-2.5 rounded-xl border border-sky-500/30 bg-[#060913] p-4">
+            <label className="text-[11px] font-bold tracking-widest text-sky-300">
+              1B. SELECT TEAM TYPE (SOLO / DUO / SQUAD) *
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {['Solo', 'Duo', 'Squad (4v4)'].map((tm) => (
+                <button
+                  type="button"
+                  key={tm}
+                  onClick={() => setFormData({ ...formData, teamMode: tm })}
+                  className={`rounded-xl py-2.5 text-xs font-black transition ${
+                    formData.teamMode === tm
+                      ? 'border border-sky-400 bg-sky-400 text-black shadow'
+                      : 'border border-white/10 bg-[#0B0D17] text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {tm === 'Solo' ? '👤 SOLO' : tm === 'Duo' ? '👥 DUO' : '🛡️ SQUAD'}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="space-y-3 rounded-xl border border-white/10 bg-[#060913] p-4">
