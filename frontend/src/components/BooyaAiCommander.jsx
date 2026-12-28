@@ -47,20 +47,36 @@ function generateUniqueRoomPassword() {
 function answerUserQuestion(rawQ) {
   const q = rawQ.toLowerCase();
 
-  if (q.includes('join') || q.includes('kaise') || q.includes('pay') || q.includes('upi')) {
+  if (q.includes('website') || q.includes('booya') || q.includes('platform') || q.includes('kya hai') || q.includes('bare me') || q.includes('about')) {
+    return '🏆 BOOYA REWARDS India ka trusted Free Fire Esports Tournament Platform hai!\n• Yahan aap ₹5 se lekar ₹25 tak ke entry fee mein daily custom tournaments khel sakte hain.\n• Available Modes: Per Kill Earn, Last Zone Survival, Esport Pressure, 6v6 Maha Tandav, 4v4 Squad, YT Gamers Esport Pressure, aur Special Fight.\n• 100% Fair Play • Match se 15 min pehle Room Password unlock • Jeetne par seedha aapke UPI ID par instant cash payout! 💸';
+  }
+
+  if (q.includes('safe') || q.includes('trusted') || q.includes('real') || q.includes('fake') || q.includes('bharosa') || q.includes('scam')) {
+    return '🛡️ 100% Safe & Trusted Platform:\n• BOOYA REWARDS par har match ka official result sheet aur winner proof Community & Arena mein publish hota hai.\n• Top ranks ke saath-saath Survival matches mein Top 12–13 tak entry fee refund bhi milta hai.\n• Koi bhi doubt ho toh DOUBT 💬 section se seedha team ko message kar sakte hain!';
+  }
+
+  if (q.includes('withdraw') || q.includes('nikale') || q.includes('payout') || q.includes('upi') || q.includes('kab milega')) {
+    return '💸 Direct UPI Payout System:\n• Aapko alag se withdraw request lagane ki zaroorat nahi hai!\n• Apne Profile mein apna sahi UPI ID save rakhein — match end hone ke 30 minute ke andar result verify hote hi prize money seedha aapke UPI par bhej di jati hai.';
+  }
+
+  if (q.includes('join') || q.includes('kaise') || q.includes('khele') || q.includes('pay')) {
     return '🎮 Tournament Join Karne Ka Aasan Tareeka:\n1. Arena page par apna pasandida match chunein aur JOIN button dabayein.\n2. "1️⃣ PEHLE YAHAN SE PAY KAREIN" par click karke UPI se entry fee pay karein.\n3. Payment hone ke baad "⚠️ PAYMENT HONE KE BAAD HI YAHA CLICK KAREIN" dabayein.\n4. Match start hone se 15 minute pehle aapka Room Password automatically unlock ho jayega!';
   }
 
   if (q.includes('per kill') || q.includes('kill')) {
-    return '🎯 PER KILL EARN Rules & Prize Distribution:\n• Is mode mein har kill par direct cash milta hai (Revival System OFF rehta hai):\n  - ₹5 Entry → ₹4 / Kill\n  - ₹10 Entry → ₹8 / Kill\n  - ₹15 Entry → ₹12 / Kill\n  - ₹20 Entry → ₹16 / Kill\n  - ₹25 Entry → ₹20 / Kill\n• Har player ko unke individual kills ke paise unke UPI ID par milte hain!';
+    return '🎯 PER KILL EARN Rules & Prize Distribution:\n• Har kill par direct cash milta hai (Revival System OFF rehta hai):\n  - ₹5 Entry → ₹4 / Kill\n  - ₹10 Entry → ₹8 / Kill\n  - ₹15 Entry → ₹12 / Kill\n  - ₹20 Entry → ₹16 / Kill\n  - ₹25 Entry → ₹20 / Kill\n• Har player ko unke individual kills ke paise unke UPI ID par milte hain!';
   }
 
   if (q.includes('survival') || q.includes('last zone')) {
     return '🛡️ LAST ZONE SURVIVAL Prize Distribution (48 Players Example):\n• ₹5 Entry: 1st ₹50 | 2nd ₹35 | 3rd ₹25 | 4th ₹20 | 5th ₹15 | 6th–12th ₹5 Refund\n• ₹10 Entry: 1st ₹100 | 2nd ₹70 | 3rd ₹50 | 4th ₹40 | 5th ₹30 | 6th–12th ₹10 Refund\n• ₹15 Entry: 1st ₹150 | 2nd ₹105 | 3rd ₹75 | 4th ₹50 | 5th ₹40 | 6th–13th ₹15 Refund\n• ₹20 Entry: 1st ₹200 | 2nd ₹140 | 3rd ₹100 | 4th ₹80 | 5th ₹60 | 6th–12th ₹20 Refund\n• ₹25 Entry: 1st ₹250 | 2nd ₹175 | 3rd ₹125 | 4th ₹100 | 5th ₹75 | 6th–12th ₹25 Refund';
   }
 
+  if (q.includes('esport pressure')) {
+    return '🔥 ESPORT PRESSURE (Pro Competitive Lobby):\n• Squad mein 3 Teams (12) ya 4 Teams (16), Duo mein 4 Teams (8), aur Solo mein 8/12/24/48 players ki tight lobbies hoti hain.\n• Example (4 Squads • ₹15 Entry): 1st Squad ₹120 | 2nd Squad ₹60 (Entry Refund)!';
+  }
+
   if (q.includes('6v6') || q.includes('tandav')) {
-    return '⚡ 6V6 MAHA TANDAV (12 Players Clash Squad):\n• Winning Team (6 Players) ko poora prize pool milta hai:\n  - ₹5 Entry → ₹45 Team Prize (₹7.50/player)\n  - ₹10 Entry → ₹90 Team Prize (₹15/player)\n  - ₹15 Entry → ₹135 Team Prize (₹22.50/player)\n  - ₹20 Entry → ₹180 Team Prize (₹30/player)\n  - ₹25 Entry → ₹225 Team Prize (₹37.50/player)';
+    return '⚡ 6V6 MAHA TANDAV (12 Players Clash Squad):\n• Winning Team (6 Players) ko poora prize pool milta hai:\n  - ₹5 Entry → ₹45 Team Prize\n  - ₹10 Entry → ₹90 Team Prize\n  - ₹15 Entry → ₹135 Team Prize\n  - ₹20 Entry → ₹180 Team Prize\n  - ₹25 Entry → ₹225 Team Prize';
   }
 
   if (q.includes('4v4') || q.includes('squad')) {
@@ -72,14 +88,18 @@ function answerUserQuestion(rawQ) {
   }
 
   if (q.includes('special') || q.includes('fist') || q.includes('sniper') || q.includes('headshot')) {
-    return '🥊 SPECIAL FIGHT MODES:\n• Fist Fight Only (Mukka Fight), Sniper / AWM Only, Headshot Only (One-Tap), aur No Gloo Wall challenges!\n• Rule todne par player turant disqualify hota hai aur koi refund nahi milta.';
+    return '🥊 SPECIAL FIGHT MODES:\n• Fist Fight Only (Mukka Fight), Sniper / AWM Only, Headshot Only (One-Tap), aur No Gloo Wall challenges!\n• Rule todne par player turant disqualify hota hai.';
   }
 
   if (q.includes('password') || q.includes('room')) {
     return '🔐 Room ID & Password match start hone se 15 minute pehle Arena mein aapke joined match card par unlock ho jata hai.';
   }
 
-  return '🤖 Namaste! Main BOOYA AI Assistant hoon. Aap mujhse kisi bhi tournament (Per Kill Earn, Last Zone Survival, Esport Pressure, 6v6 Maha Tandav, 4v4 Squad, YT Gamers Esport, Special Fight), join karne ke tareeke, ya prize distribution ke baare mein pooch sakte hain!';
+  if (q.includes('hi') || q.includes('hello') || q.includes('hey') || q.includes('bhai')) {
+    return '👋 Hello bhai! Batao main aapki kya madad karun? Aap mujhse BOOYA REWARDS website, live matches, join process, ya kisi bhi mode ke prize pool ke baare mein pooch sakte ho!';
+  }
+
+  return '🤖 Main aapki baat samajh gaya! Aap neeche diye gaye topics mein se kuch bhi pooch sakte hain:\n• "Website ke baare mein batao"\n• "Match kaise join karein?"\n• "Paisa kab aur kaise milta hai?"\n• "Per Kill / Survival / 6v6 / 4v4 / YT Esport prize kya hai?"';
 }
 
 export default function BooyaAiCommander() {
@@ -868,7 +888,22 @@ export default function BooyaAiCommander() {
                       </div>
                     ))}
                   </div>
-                                    {chatAttachment && (
+                                                      <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                    {['Website ke baare mein batao', 'Match kaise join karein?', 'Paisa kaise milta hai?', 'Per Kill Prize', 'Survival Prize'].map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => {
+                          const rep = buildSmartReply(chip);
+                          setChatHistory((prev) => [...prev, { sender: 'user', text: chip }, { sender: 'ai', text: rep }]);
+                        }}
+                        className="shrink-0 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-[10px] font-bold text-amber-300 hover:bg-amber-400 hover:text-black"
+                      >
+                        {chip}
+                      </button>
+                    ))}
+                  </div>
+                  {chatAttachment && (
                     <div className="mt-2 flex items-center justify-between rounded-xl border border-amber-400/40 bg-[#111115] px-3 py-1.5 text-[11px] text-emerald-300">
                       <span>📎 Photo Attached ✓</span>
                       <button type="button" onClick={() => setChatAttachment('')} className="text-red-400">✕</button>
