@@ -102,7 +102,7 @@ export default function BooyaAiCommander() {
   const [autoTier, setAutoTier] = useState('10');
   const [autoSlots, setAutoSlots] = useState(48);
   const [autoTime, setAutoTime] = useState('20:30');
-  const [aiActionStatus, setAiActionStatus] = useState('');
+  const [aiActionStatus, setAiActionStatus] = useState(''); const [autoRules, setAutoRules] = useState(() => { try { return JSON.parse(localStorage.getItem('booya_ai_daily_rules') || '[]'); } catch { return []; } }); const [ruleTime, setRuleTime] = useState('16:00'); const [ruleCat, setRuleCat] = useState('last_zone'); const [ruleTeam, setRuleTeam] = useState('Solo'); const [ruleTier, setRuleTier] = useState('5'); const [ruleSlots, setRuleSlots] = useState(48);
 
   // Public User Chat
   const [chatHistory, setChatHistory] = useState([
@@ -244,6 +244,58 @@ export default function BooyaAiCommander() {
 
       if (staff && Array.isArray(tData)) {
         await runAutonomousAudit(tData, Array.isArray(lData) ? lData : []);
+    // 3. Daily Auto-Schedule Rule Engine (Creates matches automatically for today's scheduled times)
+    const todayStr = new Date().toISOString().split('T')[0];
+    for (const rule of autoRules) {
+      const ruleTag = `[RULE-${rule.id}-${todayStr}]`;
+      const alreadyCreatedToday = existingLogs.some((l) => (l.details || '').includes(ruleTag));
+      if (!alreadyCreatedToday) {
+        const catObj = FORMAT_LIST.find((c) => c.id === rule.category) || FORMAT_LIST[0];
+        const savedThumb = (Array.isArray(thData) ? thData : []).find((th) => th.id === `${rule.category}_${rule.tier}`);
+        const uniquePass = generateUniqueRoomPassword();
+        const feeNum = rule.tier === 'FREE' ? 0 : Number(rule.tier) || 5;
+        const prizeLabel =
+          feeNum === 0
+            ? 'FREE ENTRY • WINNER SHOUTOUT 🏆'
+            : rule.category === 'per_kill'
+            ? `₹${Math.round(feeNum * 0.8)} / Kill (Revival OFF) 🎯`
+            : `₹${Math.round(feeNum * Number(rule.slots) * 0.75)} Total Prize Pool 🏆`;
+
+        const autoMatch = {
+          id: Date.now() + Math.floor(Math.random() * 500),
+          title: `${catObj.label} (${rule.team.toUpperCase()}) • ${rule.displayTime}`,
+          game: 'Free Fire',
+          categoryKey: rule.category,
+          categoryLabel: catObj.label,
+          mode: rule.team,
+          entryFee: rule.tier === 'FREE' ? 'FREE' : `₹${rule.tier}`,
+          winningReward: prizeLabel,
+          startsIn: `${todayStr} at ${rule.time}`,
+          matchTimestamp: Number(new Date(`${todayStr}T${rule.time}`).getTime()) || Date.now() + 3600000,
+          roomPassword: uniquePass,
+          thumbnail: savedThumb?.imageData || '',
+          maxSlots: Number(rule.slots) || 48,
+          joinedPlayers: [],
+          status: 'ACTIVE',
+          createdAt: new Date().toISOString(),
+        };
+
+        const mRes = await fetch(`${SB_URL}/rest/v1/tournaments`, {
+          method: 'POST',
+          headers: SB_HEADERS,
+          body: JSON.stringify(autoMatch),
+        });
+        if (mRes.ok) {
+          setTournaments((prev) => [autoMatch, ...prev]);
+          await pushAiLog({
+            type: 'AUTO_SCHEDULED',
+            title: `⏰ Daily Auto-Match Created (${rule.displayTime}): ${autoMatch.title}`,
+            details: `${ruleTag} Entry: ${autoMatch.entryFee} • Slots: ${autoMatch.maxSlots} • Scheduled Time: ${rule.displayTime}`,
+            secretPassword: uniquePass,
+          });
+        }
+      }
+    }
       }
     } catch {}
   };
@@ -284,6 +336,34 @@ export default function BooyaAiCommander() {
         setTimeout(() => setVaultMsg(''), 3500);
       }
     } catch {}
+  };
+
+    const handleAddDailyRule = (e) => {
+    e.preventDefault();
+    const [hh, mm] = ruleTime.split(':');
+    const hNum = Number(hh);
+    const ampm = hNum >= 12 ? 'PM' : 'AM';
+    const h12 = hNum % 12 === 0 ? 12 : hNum % 12;
+    const displayTime = `${h12}:${mm} ${ampm}`;
+    const newRule = {
+      id: Date.now(),
+      time: ruleTime,
+      displayTime,
+      category: ruleCat,
+      team: ruleTeam,
+      tier: ruleTier,
+      slots: Number(ruleSlots) || 48,
+    };
+    const updated = [...autoRules, newRule];
+    setAutoRules(updated);
+    localStorage.setItem('booya_ai_daily_rules', JSON.stringify(updated));
+    loadCommanderData();
+  };
+
+  const handleDeleteDailyRule = (rId) => {
+    const updated = autoRules.filter((r) => r.id !== rId);
+    setAutoRules(updated);
+    localStorage.setItem('booya_ai_daily_rules', JSON.stringify(updated));
   };
 
   const handleAiAutoCreateMatch = async () => {
@@ -658,6 +738,60 @@ export default function BooyaAiCommander() {
                       SAVE THUMBNAIL TO AI VAULT ({thumbnails.length} Saved)
                     </button>
                     {vaultMsg && <p className="text-center font-bold text-emerald-400">{vaultMsg}</p>}
+                  </form>
+
+                                    {/* 3. DAILY AUTO-SCHEDULE RULES (4 PM / 6 PM / 8 PM) */}
+                  <form onSubmit={handleAddDailyRule} className="space-y-2.5 rounded-xl border border-emerald-400/40 bg-[#111115] p-3.5">
+                    <p className="font-gaming text-sm text-emerald-300">
+                      ⏰ 3. SET DAILY AUTO-TOURNAMENT SCHEDULE (4 PM / 6 PM / 8 PM)
+                    </p>
+                    <p className="text-[10px] text-slate-400">
+                      Ek baar rule save kar dein — AI roz is time ka tournament apne aap saved thumbnail & unique password ke saath bana dega!
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      <select value={ruleTime} onChange={(e) => setRuleTime(e.target.value)} className="rounded-xl border border-white/15 bg-[#070709] px-3 py-2 text-xs font-bold text-amber-300">
+                        <option value="16:00">⏰ 4:00 PM Daily</option>
+                        <option value="18:00">⏰ 6:00 PM Daily</option>
+                        <option value="20:00">⏰ 8:00 PM Daily</option>
+                        <option value="21:00">⏰ 9:00 PM Daily</option>
+                        <option value="22:00">⏰ 10:00 PM Daily</option>
+                      </select>
+                      <select value={ruleCat} onChange={(e) => setRuleCat(e.target.value)} className="rounded-xl border border-white/15 bg-[#070709] px-3 py-2 text-xs font-bold text-white">
+                        {FORMAT_LIST.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+                      </select>
+                      <select value={ruleTeam} onChange={(e) => setRuleTeam(e.target.value)} className="rounded-xl border border-white/15 bg-[#070709] px-3 py-2 text-xs font-bold text-white">
+                        <option value="Solo">Solo</option>
+                        <option value="Duo">Duo</option>
+                        <option value="Squad (4v4)">Squad (4v4)</option>
+                        <option value="6v6 Team">6v6 Team</option>
+                      </select>
+                      <select value={ruleTier} onChange={(e) => setRuleTier(e.target.value)} className="rounded-xl border border-white/15 bg-[#070709] px-3 py-2 text-xs font-bold text-white">
+                        {TIER_LIST.map((tr) => <option key={tr} value={tr}>{tr === 'FREE' ? 'FREE' : `₹${tr} Entry`}</option>)}
+                      </select>
+                      <select value={ruleSlots} onChange={(e) => setRuleSlots(Number(e.target.value))} className="rounded-xl border border-white/15 bg-[#070709] px-3 py-2 text-xs font-bold text-white">
+                        <option value={8}>8 Players</option>
+                        <option value="12">12 Players</option>
+                        <option value="16">16 Players</option>
+                        <option value="24">24 Players</option>
+                        <option value="48">48 Players</option>
+                      </select>
+                      <button type="submit" className="rounded-xl bg-emerald-400 py-2 text-xs font-black text-black">
+                        + SAVE DAILY RULE
+                      </button>
+                    </div>
+
+                    {autoRules.length > 0 && (
+                      <div className="mt-2 space-y-1.5 border-t border-white/10 pt-2">
+                        {autoRules.map((r) => (
+                          <div key={r.id} className="flex items-center justify-between rounded-lg bg-[#070709] px-3 py-1.5 text-[11px]">
+                            <span>
+                              <strong className="text-amber-300">{r.displayTime}</strong> • {r.category.toUpperCase()} ({r.team}) • ₹{r.tier} • {r.slots} Slots
+                            </span>
+                            <button type="button" onClick={() => handleDeleteDailyRule(r.id)} className="text-red-400 font-bold">✕ Remove</button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </form>
 
                   {/* Auto-Create Tournament */}
